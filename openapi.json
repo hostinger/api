@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "5.2.0",
+        "version": "5.3.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -2593,6 +2593,240 @@
                 }
             }
         },
+        "/api/domains/v1/folders/{folderId}": {
+            "delete": {
+                "tags": [
+                    "Domains: Folders"
+                ],
+                "summary": "Delete domain folder",
+                "description": "Delete a domain folder.\n\nThe domains in the folder are not deleted; they are only removed from the folder.\n\nUse this endpoint to remove folders that are no longer needed.",
+                "operationId": "domains_deleteDomainFolderV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/folderId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Domains: Folders"
+                ],
+                "summary": "Update domain folder",
+                "description": "Rename a domain folder or change its position in the folder list.\n\nOnly the fields sent are changed.\n\nUse this endpoint to rename or reorder folders.",
+                "operationId": "domains_updateDomainFolderV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/folderId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Domains.V1.Folder.UpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Domains.V1.Folder.FolderResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/domains/v1/folders/{folderId}/domains": {
+            "post": {
+                "tags": [
+                    "Domains: Folders"
+                ],
+                "summary": "Add domains to folder",
+                "description": "Add domains to a domain folder.\n\nA domain is in one of your folders at a time: adding it to this folder removes it from your other folders.\nDomains that are not in your portfolio are skipped.\n\nUse this endpoint to group domains of the portfolio in a folder.",
+                "operationId": "domains_addDomainsToFolderV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/folderId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Domains.V1.Folder.ManageDomainsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Domains.V1.Folder.FolderResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Domains: Folders"
+                ],
+                "summary": "Remove domains from folder",
+                "description": "Remove domains from a domain folder.\n\nThe domains stay in your portfolio. Domains that are not in the folder are skipped.\n\nUse this endpoint to take domains out of a folder.",
+                "operationId": "domains_removeDomainsFromFolderV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/folderId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Domains.V1.Folder.ManageDomainsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Domains.V1.Folder.FolderResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/domains/v1/folders": {
+            "get": {
+                "tags": [
+                    "Domains: Folders"
+                ],
+                "summary": "Get domain folder list",
+                "description": "Retrieve the domain folders of your account.\n\nUse this endpoint to view how domains in the portfolio are organized.",
+                "operationId": "domains_getDomainFolderListV1",
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Domains.V1.Folder.FolderCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Domains: Folders"
+                ],
+                "summary": "Create domain folder",
+                "description": "Create a domain folder.\n\nFolder names are unique within an account, and an account can have up to 50 folders.\n\nUse this endpoint to group domains in the portfolio.",
+                "operationId": "domains_createDomainFolderV1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Domains.V1.Folder.StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Domains.V1.Folder.FolderResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/domains/v1/forwarding/{domain}": {
             "get": {
                 "tags": [
@@ -3264,7 +3498,7 @@
                     "Domains: Portfolio"
                 ],
                 "summary": "Get domain list",
-                "description": "Retrieve all domains associated with your account.\n\nA plan can include both a free domain (`type: free_domain`) and a free domain\ntransfer (`type: free_domain_transfer`). They are alternatives: claiming one\nremoves the other, which may still be listed for a short time after the claim.\n\nA domain held for verification before it is registered has `status: pending_verification`,\nand its `verification` field says what registration waits for: a manual review, an SMS code,\nor owner contact verification.\n\nUse this endpoint to view user's domain portfolio.",
+                "description": "Retrieve all domains associated with your account.\n\nA plan can include both a free domain (`type: free_domain`) and a free domain\ntransfer (`type: free_domain_transfer`). They are alternatives: claiming one\nremoves the other, which may still be listed for a short time after the claim.\n\nA domain held for verification before it is registered has `status: pending_verification`,\nand its `verification` field says what registration waits for: a manual review, an SMS code,\nor owner contact verification.\n\nEach domain's `folders` lists the [domain folders](#tag/domains-folders) it is in. It is empty for\nitems whose `type` is not `domain`.\n\nUse this endpoint to view user's domain portfolio.",
                 "operationId": "domains_getDomainListV1",
                 "responses": {
                     "200": {
@@ -20370,6 +20604,66 @@
                 },
                 "type": "object"
             },
+            "Domains.V1.Folder.ManageDomainsRequest": {
+                "description": "Domains to add to, or remove from, a folder",
+                "required": [
+                    "domains"
+                ],
+                "properties": {
+                    "domains": {
+                        "description": "Domain names",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "mydomain.tld"
+                        },
+                        "maxItems": 100,
+                        "minItems": 1
+                    }
+                },
+                "type": "object"
+            },
+            "Domains.V1.Folder.StoreRequest": {
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Folder name, unique within the account",
+                        "type": "string",
+                        "maxLength": 60,
+                        "minLength": 1,
+                        "example": "Client projects"
+                    },
+                    "sort_order": {
+                        "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last.\nDefaults to the end of the list.",
+                        "type": "integer",
+                        "maximum": 255,
+                        "minimum": 0,
+                        "example": 0
+                    }
+                },
+                "type": "object"
+            },
+            "Domains.V1.Folder.UpdateRequest": {
+                "properties": {
+                    "name": {
+                        "description": "Folder name, unique within the account",
+                        "type": "string",
+                        "maxLength": 60,
+                        "minLength": 1,
+                        "example": "Client projects"
+                    },
+                    "sort_order": {
+                        "description": "Zero-based position in the folder list. Other folders shift to make room; a value past the end\nplaces the folder last.",
+                        "type": "integer",
+                        "maximum": 255,
+                        "minimum": 0,
+                        "example": 0
+                    }
+                },
+                "type": "object"
+            },
             "Domains.V1.Forwarding.StoreRequest": {
                 "required": [
                     "domain",
@@ -27654,6 +27948,28 @@
                 },
                 "type": "object"
             },
+            "Domains.V1.Domain.DomainFolderCollection": {
+                "description": "Array of [`Domains.V1.Domain.DomainFolderResource`](#model/domainsv1domaindomainfolderresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Domains.V1.Domain.DomainFolderResource"
+                }
+            },
+            "Domains.V1.Domain.DomainFolderResource": {
+                "properties": {
+                    "id": {
+                        "description": "Folder ID",
+                        "type": "integer",
+                        "example": 1234
+                    },
+                    "name": {
+                        "description": "Folder name",
+                        "type": "string",
+                        "example": "Client projects"
+                    }
+                },
+                "type": "object"
+            },
             "Domains.V1.Domain.DomainResource": {
                 "properties": {
                     "id": {
@@ -27710,6 +28026,9 @@
                         ],
                         "nullable": true,
                         "description": "What registration of this domain waits for. Set only when `type` is `domain` and `status` is\n`pending_verification`; `null` otherwise, including for a `domain_transfer` in\n`pending_verification`."
+                    },
+                    "folders": {
+                        "$ref": "#/components/schemas/Domains.V1.Domain.DomainFolderCollection"
                     }
                 },
                 "type": "object"
@@ -27725,6 +28044,48 @@
                             "contact_verification"
                         ],
                         "example": "contact_verification"
+                    }
+                },
+                "type": "object"
+            },
+            "Domains.V1.Folder.FolderCollection": {
+                "description": "Array of [`Domains.V1.Folder.FolderResource`](#model/domainsv1folderfolderresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Domains.V1.Folder.FolderResource"
+                }
+            },
+            "Domains.V1.Folder.FolderResource": {
+                "properties": {
+                    "id": {
+                        "description": "Folder ID",
+                        "type": "integer",
+                        "example": 1234
+                    },
+                    "name": {
+                        "description": "Folder name",
+                        "type": "string",
+                        "example": "Client projects"
+                    },
+                    "sort_order": {
+                        "description": "Zero-based position of the folder in the folder list",
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "domains_count": {
+                        "description": "Number of domains in the folder",
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-02-27T11:54:22Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-03-27T11:54:22Z"
                     }
                 },
                 "type": "object"
@@ -38174,6 +38535,16 @@
                     "example": 53513053
                 }
             },
+            "folderId": {
+                "name": "folderId",
+                "in": "path",
+                "description": "Folder ID",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": 1234
+                }
+            },
             "force_sync": {
                 "name": "force_sync",
                 "in": "query",
@@ -39372,6 +39743,12 @@
             "x-parent": "Domains"
         },
         {
+            "name": "Domains: Folders",
+            "description": "Organize the domains in your portfolio into folders. This\ncategory includes endpoints for creating, renaming, ordering\nand deleting folders, and for adding domains to a folder or\nremoving them from it.",
+            "x-displayName": "Folders",
+            "x-parent": "Domains"
+        },
+        {
             "name": "Domains: Forwarding",
             "description": "Domain forwarding or redirect is an easy way to direct your\nwebsite visitors to another site or page, making it simple to\nmaintain your brand and keep your visitors engaged.",
             "x-displayName": "Forwarding",
@@ -39981,6 +40358,7 @@
             "name": "Domains",
             "tags": [
                 "Domains: Availability",
+                "Domains: Folders",
                 "Domains: Forwarding",
                 "Domains: Move",
                 "Domains: Portfolio",
