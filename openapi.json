@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "5.1.0",
+        "version": "5.1.1",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -28483,6 +28483,13 @@
                             },
                             "type": "object"
                         }
+                    },
+                    "shipping_methods": {
+                        "description": "The shipping methods selected for the order, oldest first. Empty when the order has none.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Order.OrderShippingMethodResource"
+                        }
                     }
                 },
                 "type": "object"
@@ -28572,6 +28579,27 @@
                 "properties": {
                     "data": {
                         "$ref": "#/components/schemas/Ecommerce.V1.Order.OrderResource"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Order.OrderShippingMethodResource": {
+                "properties": {
+                    "id": {
+                        "description": "The shipping method ID.",
+                        "type": "string",
+                        "example": "sm_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                    },
+                    "shipping_option_id": {
+                        "description": "The ID of the shipping option the method was created from.",
+                        "type": "string",
+                        "example": "so_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                    },
+                    "name": {
+                        "description": "The shipping option name as the customer selected it, such as `DPD Home`. It stays the same\nwhen the option is later renamed or deleted. Null for orders whose method was created before\nthe name was recorded; the current option name is not substituted.",
+                        "type": "string",
+                        "example": "DPD Home",
+                        "nullable": true
                     }
                 },
                 "type": "object"
