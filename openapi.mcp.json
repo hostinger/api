@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "5.5.0",
+        "version": "5.5.1",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -22495,9 +22495,20 @@
                         "enum": [
                             "npm",
                             "yarn",
-                            "pnpm"
+                            "pnpm",
+                            "bun"
                         ],
                         "example": "npm",
+                        "nullable": true
+                    },
+                    "runtime": {
+                        "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the runtime stored in the build settings (node when none are stored).",
+                        "type": "string",
+                        "enum": [
+                            "node",
+                            "bun"
+                        ],
+                        "example": "node",
                         "nullable": true
                     },
                     "source_type": {
@@ -22644,9 +22655,20 @@
                         "enum": [
                             "npm",
                             "yarn",
-                            "pnpm"
+                            "pnpm",
+                            "bun"
                         ],
                         "example": "npm",
+                        "nullable": true
+                    },
+                    "runtime": {
+                        "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the stored value (node for new settings).",
+                        "type": "string",
+                        "enum": [
+                            "node",
+                            "bun"
+                        ],
+                        "example": "node",
                         "nullable": true
                     }
                 },
@@ -31514,9 +31536,20 @@
                         "enum": [
                             "npm",
                             "yarn",
-                            "pnpm"
+                            "pnpm",
+                            "bun"
                         ],
                         "example": "npm",
+                        "nullable": true
+                    },
+                    "runtime": {
+                        "description": "JavaScript runtime that runs the application built by this build",
+                        "type": "string",
+                        "enum": [
+                            "node",
+                            "bun"
+                        ],
+                        "example": "node",
                         "nullable": true
                     },
                     "source_type": {
@@ -31658,7 +31691,8 @@
                         "enum": [
                             "npm",
                             "yarn",
-                            "pnpm"
+                            "pnpm",
+                            "bun"
                         ],
                         "example": "npm",
                         "nullable": true
@@ -31926,9 +31960,20 @@
                         "enum": [
                             "npm",
                             "yarn",
-                            "pnpm"
+                            "pnpm",
+                            "bun"
                         ],
                         "example": "npm",
+                        "nullable": true
+                    },
+                    "runtime": {
+                        "description": "JavaScript runtime that runs the application, applied on the next build",
+                        "type": "string",
+                        "enum": [
+                            "node",
+                            "bun"
+                        ],
+                        "example": "node",
                         "nullable": true
                     }
                 },
