@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "5.4.0",
+        "version": "5.5.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -6969,6 +6969,106 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/accounts/{username}/websites/{domain}/content/images/generate": {
+            "post": {
+                "tags": [
+                    "Hosting: Websites"
+                ],
+                "summary": "Generate website images",
+                "description": "Start generating one or more images from a prompt and an image type with the Hostinger\nAI image generator, for any website of the hosting account, whatever its type. WordPress\ndoes not need to be installed on the website. Use it to get original images for a website\nyou are building.\n\nThe generation runs asynchronously: the response is returned right away with\n`status: in-progress` and a `generation_id`. Poll\nGET /api/hosting/v1/accounts/{username}/websites/{domain}/content/generations/{generation_id}\nevery few seconds until `status` is `completed` or `failed`.\n\nA completed generation returns temporary image URLs together with the time they expire;\ndownload the images before then. Images are returned at exactly the requested size.\nLogos are transparent images cropped to the mark and ignore the requested size. The\nresult gives the real `width` and `height` of each image.\n\nOnly one image generation can run per website at a time. A request sent while one is\nrunning returns 409 and starts nothing. The 409 does not include the ID of the running\ngeneration: if you have its `generation_id`, keep polling it; if you do not, wait for it\nto finish (up to a few minutes) and then send the request again. Do not retry a 409 right\naway. To get several images of the same kind, set `num_of_images` instead of sending\nseveral requests.\n\nStarting a generation is limited to 10 requests per minute; above that the endpoint\nreturns 429. Polling the result does not count towards this limit.\n\nProvide the hosting account username and the website domain in the path. Both can be\nobtained from GET /api/hosting/v1/websites (the `username` and `domain` fields). A domain\nthat is not a website of that account returns 404.",
+                "operationId": "hosting_generateWebsiteImagesV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    },
+                    {
+                        "$ref": "#/components/parameters/domain"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Hosting.V1.Content.GenerateImagesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hosting.V1.Content.GenerationResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/accounts/{username}/websites/{domain}/content/generations/{generation_id}": {
+            "get": {
+                "tags": [
+                    "Hosting: Websites"
+                ],
+                "summary": "Get website image generation result",
+                "description": "Get the state and result of an AI image generation started for a website of the hosting\naccount with\nPOST /api/hosting/v1/accounts/{username}/websites/{domain}/content/images/generate.\nIt works for any website of the account, with or without WordPress.\n\nWhile the generation is still running only `status: in-progress` is returned and `result`\nis `null`; poll every few seconds. Once `completed`, `result` holds temporary image URLs\ntogether with the time they expire, so download the images before then. Each image comes\nwith its real `width` and `height`; only a logo's differ from the requested size. A `failed`\ngeneration has no `result`; start a new one. Unknown or expired generation IDs return\n404: a result is kept for about 10 minutes after the generation finishes. Polling is not\nsubject to the 10 requests per minute limit of starting a generation.\n\nUse the same hosting account username and website domain the generation was started\nwith.",
+                "operationId": "hosting_getWebsiteImageGenerationResultV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    },
+                    {
+                        "$ref": "#/components/parameters/domain"
+                    },
+                    {
+                        "$ref": "#/components/parameters/generation_id_path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hosting.V1.Content.GenerationResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -21992,6 +22092,74 @@
                 },
                 "type": "object"
             },
+            "Hosting.V1.Content.GenerateImagesRequest": {
+                "description": "Generate images from a prompt and an image type",
+                "required": [
+                    "prompt",
+                    "image_type"
+                ],
+                "properties": {
+                    "prompt": {
+                        "description": "What the image should show. For the logo type, the wordmark and mark to render.",
+                        "type": "string",
+                        "maxLength": 2500,
+                        "minLength": 3,
+                        "example": "A cozy artisan bakery interior at sunrise with fresh bread on wooden shelves"
+                    },
+                    "image_type": {
+                        "description": "Kind of image to generate. It sets the default size and cropping.",
+                        "type": "string",
+                        "enum": [
+                            "hero",
+                            "background",
+                            "inline",
+                            "gallery",
+                            "product",
+                            "logo"
+                        ],
+                        "example": "hero"
+                    },
+                    "num_of_images": {
+                        "description": "How many images to generate",
+                        "type": "integer",
+                        "default": 1,
+                        "maximum": 10,
+                        "minimum": 1,
+                        "example": 1
+                    },
+                    "width": {
+                        "description": "Output width in pixels. Defaults per image type and is ignored for the logo type.",
+                        "type": "integer",
+                        "maximum": 2048,
+                        "minimum": 128,
+                        "example": 1200,
+                        "nullable": true
+                    },
+                    "height": {
+                        "description": "Output height in pixels. Defaults per image type and is ignored for the logo type.",
+                        "type": "integer",
+                        "maximum": 2048,
+                        "minimum": 128,
+                        "example": 675,
+                        "nullable": true
+                    },
+                    "style": {
+                        "description": "Style tokens appended to photographic prompts. Ignored for the logo type.",
+                        "type": "string",
+                        "maxLength": 500,
+                        "example": "Warm 35mm film photography, soft grain",
+                        "nullable": true
+                    },
+                    "color_guidance": {
+                        "description": "Colour direction for the logo type only. It is not rendered as text.",
+                        "type": "string",
+                        "maxLength": 500,
+                        "example": "Deep navy and muted gold",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "Hosting.V1.CronJobs.CreateCronJobRequest": {
                 "required": [
                     "time",
@@ -30637,6 +30805,105 @@
                 },
                 "type": "object"
             },
+            "Hosting.V1.Content.GeneratedImageResource": {
+                "description": "Single image generated by the AI image generator.",
+                "required": [
+                    "url",
+                    "width",
+                    "height",
+                    "content_type"
+                ],
+                "properties": {
+                    "url": {
+                        "description": "Temporary URL of the generated image, valid until the `expires_at` time of the result",
+                        "type": "string",
+                        "example": "https://storage.googleapis.com/ai-images/hero-1.webp?X-Goog-Signature=abc123"
+                    },
+                    "width": {
+                        "description": "Image width in pixels",
+                        "type": "integer",
+                        "example": 1600
+                    },
+                    "height": {
+                        "description": "Image height in pixels",
+                        "type": "integer",
+                        "example": 900
+                    },
+                    "content_type": {
+                        "description": "MIME type of the image",
+                        "type": "string",
+                        "example": "image/webp"
+                    }
+                },
+                "type": "object"
+            },
+            "Hosting.V1.Content.GeneratedImagesResource": {
+                "description": "Images generated by the AI image generator.",
+                "required": [
+                    "images",
+                    "expires_at"
+                ],
+                "properties": {
+                    "images": {
+                        "description": "Generated images, each available at a temporary URL",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Hosting.V1.Content.GeneratedImageResource"
+                        }
+                    },
+                    "expires_at": {
+                        "description": "Time after which the image URLs stop working. Download the images before then.",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-10-15T10:29:23Z"
+                    }
+                },
+                "type": "object"
+            },
+            "Hosting.V1.Content.GenerationResource": {
+                "description": "State of an AI image generation for a website and, once completed, its result.",
+                "required": [
+                    "generation_id",
+                    "type",
+                    "status",
+                    "result"
+                ],
+                "properties": {
+                    "generation_id": {
+                        "description": "Generation ID (UUID) used to poll for the result",
+                        "type": "string",
+                        "example": "9d4f8a1e-2b3c-4d5e-8f6a-7b8c9d0e1f2a"
+                    },
+                    "type": {
+                        "description": "Kind of generation",
+                        "type": "string",
+                        "enum": [
+                            "image-generation"
+                        ],
+                        "example": "image-generation"
+                    },
+                    "status": {
+                        "description": "`in-progress` while the generation is still running, `completed` once `result` is\navailable, `failed` when the generation stopped without a result.",
+                        "type": "string",
+                        "enum": [
+                            "in-progress",
+                            "completed",
+                            "failed"
+                        ],
+                        "example": "in-progress"
+                    },
+                    "result": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Hosting.V1.Content.GeneratedImagesResource"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Generated images, `null` until the status is `completed`"
+                    }
+                },
+                "type": "object"
+            },
             "Hosting.V1.CronJobs.CronJobCollection": {
                 "description": "Array of [`Hosting.V1.CronJobs.CronJobResource`](#model/hostingv1cronjobscronjobresource)",
                 "type": "array",
@@ -38744,6 +39011,17 @@
                     "nullable": true
                 }
             },
+            "generation_id_path": {
+                "name": "generation_id",
+                "in": "path",
+                "description": "Generation ID returned when the generation was started",
+                "required": true,
+                "schema": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "9d4f8a1e-2b3c-4d5e-8f6a-7b8c9d0e1f2a"
+                }
+            },
             "status": {
                 "name": "status",
                 "in": "query",
@@ -39643,17 +39921,6 @@
                 "schema": {
                     "type": "integer",
                     "example": 1268054
-                }
-            },
-            "generation_id_path": {
-                "name": "generation_id",
-                "in": "path",
-                "description": "Generation ID returned when the generation was started",
-                "required": true,
-                "schema": {
-                    "type": "string",
-                    "format": "uuid",
-                    "example": "9d4f8a1e-2b3c-4d5e-8f6a-7b8c9d0e1f2a"
                 }
             },
             "wordpress_generation_type": {
