@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "5.5.3",
+        "version": "5.6.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -17093,7 +17093,7 @@
                     "VPS: Virtual machine"
                 ],
                 "summary": "Get metrics",
-                "description": "Retrieve historical metrics for a specified virtual machine.\n\nIt includes the following metrics: \n- CPU usage\n- Memory usage\n- Disk usage\n- Network usage\n- Uptime\n\nUse this endpoint to monitor VPS performance and resource utilization over time.",
+                "description": "Deprecated: use `GET /api/vps/v2/virtual-machines/{virtualMachineId}/metrics` instead.\n\nRetrieve historical metrics for a specified virtual machine.\n\nIt includes the following metrics: \n- CPU usage\n- Memory usage\n- Disk usage\n- Network usage\n- Uptime\n\nUse this endpoint to monitor VPS performance and resource utilization over time.",
                 "operationId": "VPS_getMetricsV1",
                 "parameters": [
                     {
@@ -17143,6 +17143,8 @@
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     }
                 },
+                "deprecated": true,
+                "x-scalar-ignore": true,
                 "x-optic-ignore-example": true
             }
         },
@@ -17756,6 +17758,59 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/vps/v2/virtual-machines/{virtualMachineId}/metrics": {
+            "get": {
+                "tags": [
+                    "VPS: Virtual machine"
+                ],
+                "summary": "Get metrics",
+                "description": "Retrieve time-series usage metrics for a specified virtual machine for the requested trailing period.\n\nIt includes the following metrics: \n- CPU usage, including throttling\n- Memory usage\n- Disk usage\n- Bandwidth\n- Uptime\n- CPU limit\n\nUse this endpoint to monitor VPS performance and resource utilization over time.",
+                "operationId": "VPS_getMetricsV2",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/virtualMachineId"
+                    },
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "description": "Trailing time range: daily (5m resolution), weekly/monthly (1h), 6months (1d)",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "enum": [
+                                "daily",
+                                "weekly",
+                                "monthly",
+                                "6months"
+                            ],
+                            "example": "daily"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VPS.V2.Metrics.UsageMetricsResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -24579,6 +24634,25 @@
                         "example": [
                             "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyDataExampleKeyData admin@localhost"
                         ]
+                    }
+                },
+                "type": "object"
+            },
+            "VPS.V2.VirtualMachine.MetricGetRequest": {
+                "required": [
+                    "period"
+                ],
+                "properties": {
+                    "period": {
+                        "description": "Trailing time range: daily (5m resolution), weekly/monthly (1h), 6months (1d)",
+                        "type": "string",
+                        "enum": [
+                            "daily",
+                            "weekly",
+                            "monthly",
+                            "6months"
+                        ],
+                        "example": "daily"
                     }
                 },
                 "type": "object"
@@ -37203,6 +37277,158 @@
                         "type": "string",
                         "format": "date-time",
                         "example": "2024-09-05T07:25:36.00000Z"
+                    }
+                },
+                "type": "object"
+            },
+            "VPS.V2.Metrics.UsageMetricsResource": {
+                "properties": {
+                    "period": {
+                        "description": "Trailing time range",
+                        "type": "string",
+                        "example": "daily"
+                    },
+                    "resolution": {
+                        "description": "Time between data points",
+                        "type": "string",
+                        "example": "5m"
+                    },
+                    "points": {
+                        "description": "Time-series data points",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "timestamp": {
+                                    "type": "integer",
+                                    "example": 1609452000,
+                                    "nullable": true
+                                },
+                                "cpu_usage": {
+                                    "description": "CPU usage in percentage, 0 - 100%",
+                                    "properties": {
+                                        "avg": {
+                                            "type": "number",
+                                            "format": "float",
+                                            "example": 12.5,
+                                            "nullable": true
+                                        },
+                                        "min": {
+                                            "type": "number",
+                                            "format": "float",
+                                            "example": 1,
+                                            "nullable": true
+                                        },
+                                        "max": {
+                                            "type": "number",
+                                            "format": "float",
+                                            "example": 47.9,
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object",
+                                    "nullable": true
+                                },
+                                "cpu_usage_throttled": {
+                                    "description": "Throttled CPU usage in percentage, 0 - 100%",
+                                    "properties": {
+                                        "avg": {
+                                            "type": "number",
+                                            "format": "float",
+                                            "example": 0,
+                                            "nullable": true
+                                        },
+                                        "min": {
+                                            "type": "number",
+                                            "format": "float",
+                                            "example": 0,
+                                            "nullable": true
+                                        },
+                                        "max": {
+                                            "type": "number",
+                                            "format": "float",
+                                            "example": 3.2,
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object",
+                                    "nullable": true
+                                },
+                                "memory": {
+                                    "description": "Memory usage in bytes",
+                                    "properties": {
+                                        "used_avg": {
+                                            "type": "integer",
+                                            "example": 536870912,
+                                            "nullable": true
+                                        },
+                                        "used_max": {
+                                            "type": "integer",
+                                            "example": 805306368,
+                                            "nullable": true
+                                        },
+                                        "total": {
+                                            "type": "integer",
+                                            "example": 2147483648,
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object",
+                                    "nullable": true
+                                },
+                                "disk": {
+                                    "description": "Disk usage in bytes",
+                                    "properties": {
+                                        "used_avg": {
+                                            "type": "integer",
+                                            "example": 10737418240,
+                                            "nullable": true
+                                        },
+                                        "used_max": {
+                                            "type": "integer",
+                                            "example": 12884901888,
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object",
+                                    "nullable": true
+                                },
+                                "bandwidth": {
+                                    "description": "Network bandwidth in bytes",
+                                    "properties": {
+                                        "in": {
+                                            "type": "integer",
+                                            "example": 52428800,
+                                            "nullable": true
+                                        },
+                                        "out": {
+                                            "type": "integer",
+                                            "example": 10485760,
+                                            "nullable": true
+                                        },
+                                        "total": {
+                                            "type": "integer",
+                                            "example": 62914560,
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object",
+                                    "nullable": true
+                                },
+                                "uptime": {
+                                    "description": "Uptime in seconds",
+                                    "type": "integer",
+                                    "example": 6392190,
+                                    "nullable": true
+                                },
+                                "cpu_limit": {
+                                    "description": "CPU limit in percentage, 0 - 100%",
+                                    "type": "integer",
+                                    "example": 50,
+                                    "nullable": true
+                                }
+                            },
+                            "type": "object"
+                        }
                     }
                 },
                 "type": "object"
