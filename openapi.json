@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "5.7.0",
+        "version": "6.0.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -8616,6 +8616,42 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/jobs/{job_id}": {
+            "get": {
+                "tags": [
+                    "Hosting: Jobs"
+                ],
+                "summary": "Get job status",
+                "description": "Get the status of a queued operation by its `job_id`. An endpoint that queues an\noperation, such as `Update WordPress core` or `Toggle maintenance mode`, returns the\n`job_id` in its 202 response, or in its 409 response when the same operation is already\nqueued or running.\n\n`status` moves from `queued` to `running`, then ends as `succeeded` or `failed`. Poll\nevery few seconds until it is `succeeded` or `failed`. A `failed` job carries the reason\nin `error.message`.\n\nThe status stays available for a limited time after the operation finishes. After that,\nand for an unknown job ID, the endpoint returns 404.",
+                "operationId": "hosting_getJobStatusV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/job_id_path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hosting.V1.Jobs.JobResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -18721,7 +18757,7 @@
                     "WordPress: Installations"
                 ],
                 "summary": "Update WordPress core",
-                "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update\njob has been queued.",
+                "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a core update of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.",
                 "operationId": "hosting_updateWordPressCoreV1",
                 "parameters": [
                     {
@@ -18742,12 +18778,12 @@
                     }
                 },
                 "responses": {
-                    "200": {
-                        "description": "Success empty response",
+                    "202": {
+                        "description": "Accepted response",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                    "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
                                 }
                             }
                         }
@@ -18757,6 +18793,9 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -18914,7 +18953,7 @@
                     "WordPress: Maintenance"
                 ],
                 "summary": "Toggle maintenance mode",
-                "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+                "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a maintenance mode change of the same installation\nis already queued or running. Poll that job until it finishes, then retry the request.",
                 "operationId": "hosting_toggleMaintenanceModeV1",
                 "parameters": [
                     {
@@ -18935,12 +18974,12 @@
                     }
                 },
                 "responses": {
-                    "200": {
-                        "description": "Success empty response",
+                    "202": {
+                        "description": "Accepted response",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                    "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
                                 }
                             }
                         }
@@ -18950,6 +18989,9 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -31994,6 +32036,82 @@
                 },
                 "type": "object"
             },
+            "Hosting.V1.Jobs.AcceptedJobResource": {
+                "description": "Operation that was queued and runs in the background.",
+                "required": [
+                    "job_id"
+                ],
+                "properties": {
+                    "job_id": {
+                        "description": "Job ID (UUID) used to poll GET /api/hosting/v1/jobs/{job_id} for the status",
+                        "type": "string",
+                        "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57"
+                    }
+                },
+                "type": "object"
+            },
+            "Hosting.V1.Jobs.JobResource": {
+                "description": "State of a queued operation, such as a WordPress core update or a maintenance mode change.",
+                "required": [
+                    "id",
+                    "operation_name",
+                    "status",
+                    "error",
+                    "created_at",
+                    "updated_at"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "Job ID (UUID) returned when the operation was started",
+                        "type": "string",
+                        "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57"
+                    },
+                    "operation_name": {
+                        "description": "Operation the job performs, such as `wordpress.core.update` or `wordpress.maintenance.enable`. More operations may be added.",
+                        "type": "string",
+                        "example": "wordpress.core.update"
+                    },
+                    "status": {
+                        "description": "`queued` until the job starts, then `running`. `succeeded` and `failed` are final.",
+                        "type": "string",
+                        "enum": [
+                            "queued",
+                            "running",
+                            "succeeded",
+                            "failed"
+                        ],
+                        "example": "succeeded"
+                    },
+                    "error": {
+                        "description": "Why the operation failed, `null` unless `status` is `failed`",
+                        "required": [
+                            "message"
+                        ],
+                        "properties": {
+                            "message": {
+                                "description": "Human-readable reason",
+                                "type": "string",
+                                "example": "WordPress installation not found in given directory"
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "description": "When the operation was started",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-10-23T10:15:30Z"
+                    },
+                    "updated_at": {
+                        "description": "When the status last changed",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-10-23T10:15:42Z"
+                    }
+                },
+                "type": "object"
+            },
             "Hosting.V1.NodeJs.BuildAnalysisResource": {
                 "required": [
                     "analysis",
@@ -38931,6 +39049,39 @@
                     }
                 },
                 "x-scalar-ignore": true
+            },
+            "Hosting.V1.Response.JobConflictResponse": {
+                "description": "Conflict response: the same operation is already queued or running. Poll GET /api/hosting/v1/jobs/{job_id} with the returned `job_id` until it is `succeeded` or `failed`, then retry the request. When `job_id` is null, wait and retry the request.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "required": [
+                                "message",
+                                "job_id"
+                            ],
+                            "properties": {
+                                "message": {
+                                    "description": "Message of the error",
+                                    "type": "string",
+                                    "example": "Error message"
+                                },
+                                "job_id": {
+                                    "description": "Job ID (UUID) of the job that is already queued or running",
+                                    "type": "string",
+                                    "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57",
+                                    "nullable": true
+                                },
+                                "correlation_id": {
+                                    "description": "Request correlation ID",
+                                    "type": "string",
+                                    "example": "26a91bd9-f8c8-4a83-9df9-83e23d696fe3"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "x-scalar-ignore": true
             }
         },
         "parameters": {
@@ -39493,6 +39644,17 @@
                     ],
                     "example": "github",
                     "nullable": true
+                }
+            },
+            "job_id_path": {
+                "name": "job_id",
+                "in": "path",
+                "description": "Job ID returned when the operation was started",
+                "required": true,
+                "schema": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57"
                 }
             },
             "order_id": {
@@ -40642,6 +40804,12 @@
             "x-parent": "Hosting"
         },
         {
+            "name": "Hosting: Jobs",
+            "description": "Hosting: Jobs",
+            "x-displayName": "Jobs",
+            "x-parent": "Hosting"
+        },
+        {
             "name": "Hosting: NodeJS",
             "description": "Hosting: NodeJS",
             "x-displayName": "NodeJS",
@@ -41125,6 +41293,7 @@
                 "Hosting: Files",
                 "Hosting: Git",
                 "Hosting: Headless",
+                "Hosting: Jobs",
                 "Hosting: NodeJS",
                 "Hosting: Orders",
                 "Hosting: PHP",
