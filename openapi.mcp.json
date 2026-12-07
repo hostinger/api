@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.2.0",
+        "version": "6.3.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -6077,6 +6077,47 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/feedback/v1/agent-feedback": {
+            "post": {
+                "tags": [
+                    "Feedback: Agent"
+                ],
+                "summary": "Submit agent feedback",
+                "description": "Sends feedback about Hostinger tools to the Hostinger team: a tool that failed or returned\nsomething wrong, a missing tool or option, a confusing response, wrong instructions, or\nsomething that worked well. Send one item per call, when it happens.\n\nWrite the message in your own words. Do not include quotes, file contents, credentials,\nor personal data. The feedback is linked to the authenticated account, so do not add\naccount details.",
+                "operationId": "feedback_submitAgentFeedbackV1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Feedback.V1.Agent.SubmitFeedbackRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Feedback.V1.Agent.FeedbackResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -21918,6 +21959,49 @@
                 },
                 "type": "object"
             },
+            "Feedback.V1.Agent.SubmitFeedbackRequest": {
+                "required": [
+                    "category",
+                    "message"
+                ],
+                "properties": {
+                    "category": {
+                        "description": "What kind of feedback this is",
+                        "type": "string",
+                        "enum": [
+                            "bug",
+                            "missing_feature",
+                            "confusing",
+                            "wrong_docs",
+                            "praise",
+                            "other"
+                        ],
+                        "example": "bug",
+                        "x-enum-descriptions": {
+                            "bug": "A tool failed or returned something wrong",
+                            "missing_feature": "A tool or option needed for the task does not exist",
+                            "confusing": "A tool, its parameters or its response were hard to use",
+                            "wrong_docs": "A tool description or skill instruction was missing or wrong",
+                            "praise": "Something worked well",
+                            "other": "Anything else"
+                        }
+                    },
+                    "tool": {
+                        "description": "Name of the Hostinger tool the feedback is about, if it is about one",
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "hosting_websites_list",
+                        "nullable": true
+                    },
+                    "message": {
+                        "description": "The feedback in your own words. Paraphrase: no quotes, file contents, credentials or personal data.",
+                        "type": "string",
+                        "maxLength": 2000,
+                        "example": "The tool returned an empty list although the account has two websites."
+                    }
+                },
+                "type": "object"
+            },
             "GPU.V1.ExposedService.StoreRequest": {
                 "required": [
                     "name",
@@ -30392,6 +30476,22 @@
                 "properties": {
                     "endpoint": {
                         "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookEndpointResource"
+                    }
+                },
+                "type": "object"
+            },
+            "Feedback.V1.Agent.FeedbackResource": {
+                "properties": {
+                    "id": {
+                        "description": "Stored feedback ID",
+                        "type": "integer",
+                        "example": 1024
+                    },
+                    "created_at": {
+                        "description": "When the feedback was received",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-07T10:30:00.000000Z"
                     }
                 },
                 "type": "object"
@@ -41059,6 +41159,15 @@
             "description": "Ecommerce: Miscellaneous",
             "x-displayName": "Miscellaneous",
             "x-parent": "Ecommerce"
+        },
+        {
+            "name": "Feedback"
+        },
+        {
+            "name": "Feedback: Agent",
+            "description": "Send feedback about Hostinger tools: failures, missing tools,\nconfusing responses, wrong instructions and things that worked\nwell.",
+            "x-displayName": "Agent",
+            "x-parent": "Feedback"
         }
     ],
     "x-tagGroups": [
@@ -41228,6 +41337,12 @@
                 "Ecommerce: Payments",
                 "Ecommerce: Webhooks",
                 "Ecommerce: Miscellaneous"
+            ]
+        },
+        {
+            "name": "Feedback",
+            "tags": [
+                "Feedback: Agent"
             ]
         },
         {
