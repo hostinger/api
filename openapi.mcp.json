@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "5.6.0",
+        "version": "5.7.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -14529,6 +14529,73 @@
                 }
             }
         },
+        "/api/reach/v1/profiles": {
+            "get": {
+                "tags": [
+                    "Reach: Profiles"
+                ],
+                "summary": "List Profiles",
+                "description": "This endpoint returns all profiles available to the client, including their basic information.\n\nProfiles are grouped by plan. To add a profile to a plan, use the create profile endpoint with\nthe plan's `resource_id`; to rename one, use the rename profile endpoint.",
+                "operationId": "reach_listProfilesV1",
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Reach.V1.Profiles.ProfileCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Reach: Profiles"
+                ],
+                "summary": "Create profile",
+                "description": "Create a new empty profile (workspace) on one of the customer's Reach plans.\n\nTake `resource_id` from a plan in the list profiles endpoint. A plan holds at most\n`limits.profiles_limit` profiles, and the profiles on one plan share its sending limits. Use\nthis when the customer wants a separate workspace, or when every existing profile is already\nused by another site, store or sending domain. Returns the new profile's `uuid`, which the\nother Reach endpoints take as `profileUuid`.\n\nFails with forbidden when the plan is not active or the API token is limited to one profile,\nwith not found when the plan is not the customer's, and with `422` when the plan already has\nthe maximum number of profiles. The new profile has no contacts, sending domain, connected\nsite or store - connect them with the connect endpoints. Profiles cannot be deleted through\nthe API.",
+                "operationId": "reach_createProfileV1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Reach.V1.Profiles.CreateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Reach.V1.Profiles.CreatedProfileResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/reach/v1/profiles/{profileUuid}/domains": {
             "get": {
                 "tags": [
@@ -14566,7 +14633,7 @@
                     "Reach: Profiles"
                 ],
                 "summary": "Connect sending domain",
-                "description": "Connect a sending domain to the profile so emails can be sent from addresses on it.\n\nConnecting does not make the domain ready to send: check the DNS status endpoint next for\nrecords that are still missing. A domain the account owns or has already verified connects\nimmediately. Any other domain starts a TXT ownership verification and returns `409`;\ncomplete the verification in Reach, then retry. Returns `422` when the profile or another\nprofile already has the domain, the domain is blocked, or its ownership cannot be verified.\nAn already connected domain is never replaced.\n\nOn success the sender address of draft and scheduled campaigns, and of published automation\nand double opt-in emails, moves onto the new domain in the background, keeping the part\nbefore the `@`.",
+                "description": "Connect a sending domain to the profile so emails can be sent from addresses on it.\n\nConnecting does not make the domain ready to send: check the DNS status endpoint next for\nrecords that are still missing. A domain the account owns or has already verified connects\nimmediately. Any other domain starts a TXT ownership verification and returns `409`;\ncomplete the verification in Reach, then retry. Returns `409`\n(`CONNECTED_TO_ANOTHER_PROFILE`) when another of the customer's profiles has the domain - to\nmove it, delete it from that profile first. Returns `422` when this profile already has a\ndomain, another customer has it, the domain is blocked, or its ownership cannot be verified.\nAn already connected domain is never replaced.\n\nOn success the sender address of draft and scheduled campaigns, and of published automation\nand double opt-in emails, moves onto the new domain in the background, keeping the part\nbefore the `@`.",
                 "operationId": "reach_connectSendingDomainV1",
                 "parameters": [
                     {
@@ -14752,34 +14819,6 @@
                 }
             }
         },
-        "/api/reach/v1/profiles": {
-            "get": {
-                "tags": [
-                    "Reach: Profiles"
-                ],
-                "summary": "List Profiles",
-                "description": "This endpoint returns all profiles available to the client, including their basic information.",
-                "operationId": "reach_listProfilesV1",
-                "responses": {
-                    "200": {
-                        "description": "Success response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Reach.V1.Profiles.ProfileCollection"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
-                    }
-                }
-            }
-        },
         "/api/reach/v1/profiles/{profileUuid}/settings": {
             "get": {
                 "tags": [
@@ -14857,13 +14896,59 @@
                 }
             }
         },
+        "/api/reach/v1/profiles/{profileUuid}": {
+            "patch": {
+                "tags": [
+                    "Reach: Profiles"
+                ],
+                "summary": "Rename profile",
+                "description": "Rename a profile (workspace).\n\nTake `profileUuid` from the list profiles endpoint. The name is only a label shown to the\ncustomer: it does not change the profile's sending domain, brand details, connected sites,\nstore or contacts. To change the brand details use the update profile settings endpoint.\nFails with not found when the profile is not the customer's.",
+                "operationId": "reach_renameProfileV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/profileUuid"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Reach.V1.Profiles.UpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success empty response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/reach/v1/profiles/{profileUuid}/ecommerce/stores/{storeId}": {
             "post": {
                 "tags": [
                     "Reach: Integrations"
                 ],
                 "summary": "Connect Ecommerce store",
-                "description": "Connect one of the customer's eCommerce stores to the profile, so Reach receives its\ncustomers and orders.\n\nTake `store_id` from the list eCommerce stores endpoint. Fails with not found\n(`ECOMMERCE_STORE_NOT_FOUND`) when the store is not one of the customer's own stores, also\nwhen the eCommerce service cannot be reached. Fails with a conflict\n(`ECOMMERCE_CONNECTION_ALREADY_EXISTS`) when the store is connected to any profile or this\nprofile already has a store - to move a store to another plan, disconnect it from the\nprofile that holds it first.",
+                "description": "Connect one of the customer's eCommerce stores to the profile, so Reach receives its\ncustomers and orders.\n\nTake `store_id` from the list eCommerce stores endpoint. Fails with not found\n(`ECOMMERCE_STORE_NOT_FOUND`) when the store is not one of the customer's own stores, also\nwhen the eCommerce service cannot be reached. Fails with a conflict\n(`CONNECTED_TO_ANOTHER_PROFILE`) when the store is connected to another of the customer's\nprofiles - to move it, disconnect it from that profile first - and with a conflict\n(`ECOMMERCE_CONNECTION_ALREADY_EXISTS`) when this profile already has a store or another\ncustomer has this store.",
                 "operationId": "reach_connectEcommerceStoreV1",
                 "parameters": [
                     {
@@ -15115,7 +15200,7 @@
                     "Reach: Integrations"
                 ],
                 "summary": "Connect AI Website Builder site",
-                "description": "Connect an AI Website Builder site the customer built manually to the profile, so its\nsubscribers flow into Reach.\n\nFails with not found when the customer owns no AI Website Builder site with that domain.\nFails with `DOMAIN_ALREADY_EXISTS` when the domain is connected to any profile - to move a\nsite to another plan, disconnect it from the old profile first - and with\n`WEBSITE_CONNECTION_ALREADY_EXISTS` when this profile already has an AI Website Builder site.\nThe eCommerce store selling on the site, if it is not connected anywhere, is connected too.\nWordPress sites and sites made with the agentic AI Website Builder cannot be connected here.",
+                "description": "Connect an AI Website Builder site the customer built manually to the profile, so its\nsubscribers flow into Reach.\n\nFails with not found when the customer owns no AI Website Builder site with that domain.\nFails with a conflict (`CONNECTED_TO_ANOTHER_PROFILE`) when the site is connected to another\nof the customer's profiles - to move it, disconnect it from that profile first - with\n`DOMAIN_ALREADY_EXISTS` when this profile already has the site, and with\n`WEBSITE_CONNECTION_ALREADY_EXISTS` when this profile already has another AI Website Builder\nsite.\nThe eCommerce store selling on the site, if it is not connected anywhere, is connected too.\nWordPress sites and sites made with the agentic AI Website Builder cannot be connected here.",
                 "operationId": "reach_connectAIWebsiteBuilderSiteV1",
                 "parameters": [
                     {
@@ -15145,6 +15230,9 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
                     },
                     "422": {
                         "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
@@ -23957,6 +24045,28 @@
                 },
                 "type": "object"
             },
+            "Reach.V1.Profiles.CreateRequest": {
+                "description": "Profile to create on one of the customer's Reach plans",
+                "required": [
+                    "resource_id"
+                ],
+                "properties": {
+                    "resource_id": {
+                        "description": "Resource ID of the plan, as returned by the list profiles endpoint.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 44340307
+                    },
+                    "name": {
+                        "description": "Name shown to the customer. Without it Reach falls back to the brand name or domain.",
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "Summer shop",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "Reach.V1.Profiles.Domains.ConnectRequest": {
                 "description": "Sending domain to connect to the profile",
                 "required": [
@@ -24121,6 +24231,20 @@
                         "maxLength": 64,
                         "example": "hello",
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Reach.V1.Profiles.UpdateRequest": {
+                "description": "New name of the profile",
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "Summer shop"
                     }
                 },
                 "type": "object"
@@ -35623,6 +35747,30 @@
                 },
                 "type": "object"
             },
+            "Reach.V1.Profiles.CreatedProfileResource": {
+                "properties": {
+                    "uuid": {
+                        "type": "string",
+                        "example": "550e8400-e29b-41d4-a716-446655440000"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Summer shop",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-01-21T07:35:04.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-01-21T07:35:04.000000Z"
+                    }
+                },
+                "type": "object"
+            },
             "Reach.V1.Profiles.Domains.DnsRecordStatus": {
                 "properties": {
                     "actual": {
@@ -35867,6 +36015,11 @@
                             "ai_messages_additional": {
                                 "type": "integer",
                                 "example": 1096
+                            },
+                            "profiles_limit": {
+                                "description": "Maximum number of profiles the plan can hold.",
+                                "type": "integer",
+                                "example": 50
                             }
                         },
                         "type": "object"
@@ -35895,6 +36048,12 @@
                                 "uuid": {
                                     "type": "string",
                                     "example": "550e8400-e29b-41d4-a716-446655440000"
+                                },
+                                "name": {
+                                    "description": "Name shown to the customer, set when creating or renaming the profile.",
+                                    "type": "string",
+                                    "example": "Summer shop",
+                                    "nullable": true
                                 },
                                 "domain": {
                                     "type": "string",
