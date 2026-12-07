@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.0.0",
+        "version": "6.1.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -1906,6 +1906,70 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Billing.V1.PaymentMethod.PaymentMethodCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/billing/v1/promotions/{promotionCode}/claim": {
+            "post": {
+                "tags": [
+                    "Billing: Promotions"
+                ],
+                "summary": "Claim promotion",
+                "description": "Claims a promotion for the current account and creates a trial subscription.\nThis creates a real subscription; confirm with the user before calling.\n\nUse a `code` from the [claimable promotion list endpoint](#tag/billing-promotions).\nAn invalid, expired or fully redeemed code, or one this account has already claimed\nas many times as the promotion allows, is rejected with `422`.\n\nThe response is the new trial subscription; `trial_ends_at` is when the trial ends.\nIt then also appears in the [subscription list endpoint](#tag/billing-subscriptions).\n\nUse this endpoint to start a free trial from a promotion.",
+                "operationId": "billing_claimPromotionV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/promotionCode"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Billing.V1.Subscription.TrialSubscriptionResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/billing/v1/promotions": {
+            "get": {
+                "tags": [
+                    "Billing: Promotions"
+                ],
+                "summary": "Get claimable promotion list",
+                "description": "Returns trial promotions the current account can claim right now.\nUse the `code` with the [claim promotion endpoint](#tag/billing-promotions).\n\nReturns at most 20 promotions, newest first. Each call checks a limited number of promotions,\nso the list can be incomplete, or empty while claimable promotions exist.\n\nUse this endpoint to find free trials available to your account.",
+                "operationId": "billing_getClaimablePromotionListV1",
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Billing.V1.Promotion.PromotionCollection"
                                 }
                             }
                         }
@@ -27700,6 +27764,84 @@
                 },
                 "type": "object"
             },
+            "Billing.V1.Promotion.PromotionCollection": {
+                "description": "Array of [`Billing.V1.Promotion.PromotionResource`](#model/billingv1promotionpromotionresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Billing.V1.Promotion.PromotionResource"
+                }
+            },
+            "Billing.V1.Promotion.PromotionItemResource": {
+                "description": "The plan the trial subscribes you to",
+                "properties": {
+                    "id": {
+                        "description": "Catalog item ID",
+                        "type": "string",
+                        "example": "hostingermail-premium"
+                    },
+                    "period": {
+                        "description": "Billing period of the subscription the trial creates",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "period_unit": {
+                        "description": "Billing period unit of the subscription the trial creates",
+                        "type": "string",
+                        "enum": [
+                            "day",
+                            "week",
+                            "month",
+                            "year",
+                            "none"
+                        ],
+                        "example": "month"
+                    }
+                },
+                "type": "object"
+            },
+            "Billing.V1.Promotion.PromotionResource": {
+                "properties": {
+                    "code": {
+                        "description": "Promotion code to pass to the claim endpoint",
+                        "type": "string",
+                        "example": "K9OTUCBMLWEE"
+                    },
+                    "name": {
+                        "description": "Promotion name",
+                        "type": "string",
+                        "example": "mail-trial"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "trial",
+                            "typed_trial"
+                        ],
+                        "example": "trial"
+                    },
+                    "item": {
+                        "$ref": "#/components/schemas/Billing.V1.Promotion.PromotionItemResource"
+                    },
+                    "trial_type": {
+                        "description": "Kind of trial, set only for `typed_trial` promotions; `null` otherwise",
+                        "type": "string",
+                        "example": "agentic",
+                        "nullable": true
+                    },
+                    "trial_duration_days": {
+                        "description": "How many days the trial lasts once claimed",
+                        "type": "integer",
+                        "example": 30
+                    },
+                    "expires_at": {
+                        "description": "When the promotion stops being claimable",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-31T23:59:59Z"
+                    }
+                },
+                "type": "object"
+            },
             "Billing.V1.Subscription.SubscriptionCollection": {
                 "description": "Array of [`Billing.V1.Subscription.SubscriptionResource`](#model/billingv1subscriptionsubscriptionresource)",
                 "type": "array",
@@ -27775,6 +27917,67 @@
                         "format": "date-time",
                         "example": "2025-02-28T11:54:22Z",
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Billing.V1.Subscription.TrialSubscriptionResource": {
+                "properties": {
+                    "id": {
+                        "description": "Subscription ID",
+                        "type": "string",
+                        "example": "Azz36nUfKX1S1MSF"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Hostinger Mail Premium"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "paused",
+                            "cancelled",
+                            "not_renewing",
+                            "transferred",
+                            "in_trial",
+                            "future"
+                        ],
+                        "example": "in_trial"
+                    },
+                    "billing_period": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "billing_period_unit": {
+                        "type": "string",
+                        "example": "month"
+                    },
+                    "currency_code": {
+                        "type": "string",
+                        "example": "USD"
+                    },
+                    "total_price": {
+                        "description": "Total price in cents",
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "renewal_price": {
+                        "description": "Renewal price in cents",
+                        "type": "integer",
+                        "example": 299
+                    },
+                    "trial_ends_at": {
+                        "description": "When the trial ends",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-03-27T11:54:22Z",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-02-27T11:54:22Z"
                     }
                 },
                 "type": "object"
@@ -39333,6 +39536,16 @@
                     "example": 9693613
                 }
             },
+            "promotionCode": {
+                "name": "promotionCode",
+                "in": "path",
+                "description": "Promotion code, the `code` of a promotion from the claimable promotion list",
+                "required": true,
+                "schema": {
+                    "type": "string",
+                    "example": "K9OTUCBMLWEE"
+                }
+            },
             "subscriptionId": {
                 "name": "subscriptionId",
                 "in": "path",
@@ -40609,6 +40822,12 @@
             "x-parent": "Billing"
         },
         {
+            "name": "Billing: Promotions",
+            "description": "Billing: Promotions",
+            "x-displayName": "Promotions",
+            "x-parent": "Billing"
+        },
+        {
             "name": "Billing: Subscriptions",
             "description": "Manage your account's subscriptions by retrieving lists of\nactive and expired plans along with details such as\nactivation and expiration dates.",
             "x-displayName": "Subscriptions",
@@ -41238,6 +41457,7 @@
                 "Billing: Catalog",
                 "Billing: Orders",
                 "Billing: Payment methods",
+                "Billing: Promotions",
                 "Billing: Subscriptions"
             ]
         },
