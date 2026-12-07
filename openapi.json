@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.1.1",
+        "version": "6.2.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -27335,14 +27335,15 @@
                         "example": "crawl_permission"
                     },
                     "status": {
-                        "description": "Check outcome. `not_applicable` and `error` checks do not count towards the category score.",
+                        "description": "Check outcome. `not_applicable`, `error` and `blocked` checks do not count towards the category score. `blocked`: the site's bot protection kept the check from running.",
                         "type": "string",
                         "enum": [
                             "pass",
                             "partial",
                             "fail",
                             "not_applicable",
-                            "error"
+                            "error",
+                            "blocked"
                         ],
                         "example": "pass"
                     },
