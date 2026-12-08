@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.4.2",
+        "version": "6.5.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -12445,6 +12445,101 @@
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     }
                 }
+            }
+        },
+        "/api/managed-apps/v1/data-centers": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Data centers"
+                ],
+                "summary": "List data centers",
+                "description": "Retrieve the complete list of data centers a Managed apps virtual machine can be set up in, ordered by name.\n\nUse this endpoint to choose a location before setting up a virtual machine.",
+                "operationId": "managed-apps_listDataCentersV1",
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.DataCenter.DataCenterCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Virtual machines"
+                ],
+                "summary": "Get virtual machine",
+                "description": "Retrieve a Managed apps virtual machine with its domains, IP addresses and installed apps.\n\nUse this endpoint to follow the virtual machine `state` and `action_lock`.",
+                "operationId": "managed-apps_getVirtualMachineV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.VirtualMachineResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Virtual machines"
+                ],
+                "summary": "List virtual machines",
+                "description": "Retrieve the complete list of your Managed apps virtual machines, newest first, with their domains,\nIP addresses and installed apps. Virtual machines waiting for setup are included in the `initial` state,\nand destroyed ones stay listed in the `destroyed` state.\n\nUse this endpoint to find a virtual machine and the app running on it.",
+                "operationId": "managed-apps_listVirtualMachinesV1",
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.VirtualMachineCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
             }
         },
         "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}": {
@@ -34698,6 +34793,236 @@
                 },
                 "type": "object"
             },
+            "ManagedApps.V1.Application.ApplicationCollection": {
+                "description": "Array of [`ManagedApps.V1.Application.ApplicationResource`](#model/managedappsv1applicationapplicationresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationResource"
+                }
+            },
+            "ManagedApps.V1.Application.ApplicationResource": {
+                "properties": {
+                    "project_name": {
+                        "description": "Docker Compose project name of the installed app",
+                        "type": "string",
+                        "example": "openclaw-x7k2"
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "deploying",
+                            "running",
+                            "starting",
+                            "stopping",
+                            "stopped",
+                            "failed"
+                        ],
+                        "example": "running"
+                    },
+                    "application": {
+                        "$ref": "#/components/schemas/ManagedApps.V1.Catalog.CatalogApplicationSummaryResource"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Catalog.CatalogApplicationSummaryResource": {
+                "properties": {
+                    "id": {
+                        "description": "Catalog app ID",
+                        "type": "integer",
+                        "example": 6
+                    },
+                    "name": {
+                        "description": "Catalog app name",
+                        "type": "string",
+                        "example": "OpenClaw"
+                    },
+                    "slug": {
+                        "description": "Catalog app slug",
+                        "type": "string",
+                        "example": "openclaw-microvm"
+                    },
+                    "version": {
+                        "description": "Latest version the catalog offers, `null` when the app does not publish one",
+                        "type": "string",
+                        "example": "2026.11.10",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.DataCenter.DataCenterCollection": {
+                "description": "Array of [`ManagedApps.V1.DataCenter.DataCenterResource`](#model/managedappsv1datacenterdatacenterresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.DataCenter.DataCenterResource"
+                }
+            },
+            "ManagedApps.V1.DataCenter.DataCenterResource": {
+                "properties": {
+                    "id": {
+                        "description": "Data center ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "code": {
+                        "description": "Data center code",
+                        "type": "string",
+                        "example": "SRV"
+                    },
+                    "name": {
+                        "description": "Data center name",
+                        "type": "string",
+                        "example": "srv"
+                    },
+                    "city": {
+                        "description": "Data center location city",
+                        "type": "string",
+                        "example": "Meppel"
+                    },
+                    "location": {
+                        "description": "Data center location country (two letter code)",
+                        "type": "string",
+                        "example": "NL"
+                    },
+                    "continent": {
+                        "description": "Data center location continent",
+                        "type": "string",
+                        "example": "Europe"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.VirtualMachine.DomainCollection": {
+                "description": "Array of [`ManagedApps.V1.VirtualMachine.DomainResource`](#model/managedappsv1virtualmachinedomainresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.DomainResource"
+                }
+            },
+            "ManagedApps.V1.VirtualMachine.DomainResource": {
+                "properties": {
+                    "fqdn": {
+                        "description": "Host name without scheme",
+                        "type": "string",
+                        "example": "swift-maple-482913.hostingersite.com"
+                    },
+                    "is_primary": {
+                        "description": "Whether the app opens on this domain",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "state": {
+                        "description": "`pending` until the domain answers, `deleted` once the virtual machine is destroyed",
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "active",
+                            "deleted"
+                        ],
+                        "example": "active"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.VirtualMachine.VirtualMachineCollection": {
+                "description": "Array of [`ManagedApps.V1.VirtualMachine.VirtualMachineResource`](#model/managedappsv1virtualmachinevirtualmachineresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.VirtualMachineResource"
+                }
+            },
+            "ManagedApps.V1.VirtualMachine.VirtualMachineResource": {
+                "properties": {
+                    "id": {
+                        "description": "Virtual machine ID",
+                        "type": "string",
+                        "example": "0f9c1d2e-7b4a-4c3d-9e8f-1a2b3c4d5e6f"
+                    },
+                    "hostname": {
+                        "type": "string",
+                        "example": "swift-maple-482913.hostingersite.com"
+                    },
+                    "state": {
+                        "description": "`initial` until the virtual machine is set up",
+                        "type": "string",
+                        "enum": [
+                            "initial",
+                            "creating",
+                            "starting",
+                            "running",
+                            "suspending",
+                            "unsuspending",
+                            "error",
+                            "suspended",
+                            "stopped",
+                            "stopping",
+                            "destroying",
+                            "destroyed",
+                            "recreating",
+                            "restoring",
+                            "transferring"
+                        ],
+                        "example": "running"
+                    },
+                    "action_lock": {
+                        "description": "Whether an action is in progress on the virtual machine",
+                        "type": "string",
+                        "enum": [
+                            "unlocked",
+                            "locked"
+                        ],
+                        "example": "unlocked"
+                    },
+                    "domains": {
+                        "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.DomainCollection"
+                    },
+                    "ip_addresses": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "181.215.69.20",
+                            "2a02:4780:d:5b6d::1"
+                        ]
+                    },
+                    "cpu_count": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "memory_bytes": {
+                        "type": "integer",
+                        "example": 8589934592
+                    },
+                    "disk_bytes": {
+                        "type": "integer",
+                        "example": 107374182400
+                    },
+                    "bandwidth_bytes": {
+                        "description": "Monthly bandwidth quota, `null` until one is assigned",
+                        "type": "integer",
+                        "example": 10995116277760,
+                        "nullable": true
+                    },
+                    "applications": {
+                        "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationCollection"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
             "Reach.V1.Automations.AutomationCollection": {
                 "description": "Array of [`Reach.V1.Automations.AutomationResource`](#model/reachv1automationsautomationresource)",
                 "type": "array",
@@ -40124,6 +40449,17 @@
                     "nullable": true
                 }
             },
+            "managed_apps_virtual_machine_id": {
+                "name": "virtualMachineId",
+                "in": "path",
+                "description": "Virtual machine ID",
+                "required": true,
+                "schema": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "0f9c1d2e-7b4a-4c3d-9e8f-1a2b3c4d5e6f"
+                }
+            },
             "reach_automation_sort_direction": {
                 "name": "sort_direction",
                 "in": "query",
@@ -41141,6 +41477,21 @@
             "x-parent": "GPU"
         },
         {
+            "name": "Managed Apps"
+        },
+        {
+            "name": "Managed Apps: Data centers",
+            "description": "List the data centers a Managed apps virtual machine can be set\nup in, with the city, country and continent of each.",
+            "x-displayName": "Data centers",
+            "x-parent": "Managed Apps"
+        },
+        {
+            "name": "Managed Apps: Virtual machines",
+            "description": "View the virtual machines that run your Managed apps. Each\nvirtual machine runs one app, such as OpenClaw, Hermes, n8n or\nPaperclip, as a Docker Compose project, and answers on its own\ndomain and IP addresses.",
+            "x-displayName": "Virtual machines",
+            "x-parent": "Managed Apps"
+        },
+        {
             "name": "Ecommerce"
         },
         {
@@ -41365,6 +41716,13 @@
                 "GPU: Catalog",
                 "GPU: Instances",
                 "GPU: Exposed services"
+            ]
+        },
+        {
+            "name": "Managed Apps",
+            "tags": [
+                "Managed Apps: Data centers",
+                "Managed Apps: Virtual machines"
             ]
         },
         {
