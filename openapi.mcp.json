@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.9.1",
+        "version": "6.10.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -12892,6 +12892,46 @@
                 "x-scalar-stability": "experimental"
             }
         },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/restart": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "Restart application",
+                "description": "Restart an installed app's containers on its virtual machine. The containers are kept,\nso changes to the .env or images are not applied; save the settings or update the app for that.\nThe virtual machine must be running.\n\nThe action finishes once the app is ready to use, which can take a few minutes.\nFollow it with the returned action ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_restartApplicationV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_project_name"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
         "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}": {
             "get": {
                 "tags": [
@@ -12915,6 +12955,86 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationSettingsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/start": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "Start application",
+                "description": "Start an installed app's stopped containers on its virtual machine.\nThe virtual machine must be running.\n\nThe action finishes once the app is ready to use, which can take a few minutes.\nFollow it with the returned action ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_startApplicationV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_project_name"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/stop": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "Stop application",
+                "description": "Stop an installed app's containers on its virtual machine. Files, the .env and data volumes are kept,\nand a stopped app stays stopped when the virtual machine restarts.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_stopApplicationV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_project_name"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
                                 }
                             }
                         }
@@ -43093,7 +43213,7 @@
         },
         {
             "name": "Managed Apps: Applications",
-            "description": "View the apps installed on a Managed apps virtual machine and\nread each app's docker-compose.yaml and .env.",
+            "description": "View, start, stop and restart the apps installed on a Managed apps\nvirtual machine, and read each app's docker-compose.yaml and .env.",
             "x-displayName": "Applications",
             "x-parent": "Managed Apps"
         },
