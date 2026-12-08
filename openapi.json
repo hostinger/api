@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.5.0",
+        "version": "6.6.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -12771,6 +12771,83 @@
                 }
             }
         },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "List applications",
+                "description": "Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose\nproject name, state and catalog app.\n\nUse this endpoint to find the `project_name` of an installed app.",
+                "operationId": "managed-apps_listApplicationsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "Get application settings",
+                "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
+                "operationId": "managed-apps_getApplicationSettingsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_project_name"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationSettingsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
         "/api/managed-apps/v1/data-centers": {
             "get": {
                 "tags": [
@@ -12858,6 +12935,49 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/metrics": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Virtual machines"
+                ],
+                "summary": "Get virtual machine metrics",
+                "description": "Retrieve CPU, memory, disk and network usage of a Managed apps virtual machine over a trailing period.\nA value is `null` when no data was collected for that interval.\n\nUse this endpoint to check whether an app is short of CPU, memory or disk.",
+                "operationId": "managed-apps_getVirtualMachineMetricsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_metrics_period"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Metrics.MetricsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -24193,6 +24313,24 @@
                         "description": "Relative path to the archive file from website root directory",
                         "type": "string",
                         "example": "uploads/archive.zip"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.VirtualMachine.MetricsRequest": {
+                "required": [
+                    "period"
+                ],
+                "properties": {
+                    "period": {
+                        "type": "string",
+                        "enum": [
+                            "daily",
+                            "weekly",
+                            "monthly",
+                            "6months"
+                        ],
+                        "example": "daily"
                     }
                 },
                 "type": "object"
@@ -35667,6 +35805,26 @@
                 },
                 "type": "object"
             },
+            "ManagedApps.V1.Application.ApplicationSettingsResource": {
+                "properties": {
+                    "project_name": {
+                        "description": "Docker Compose project name of the installed app",
+                        "type": "string",
+                        "example": "openclaw-x7k2"
+                    },
+                    "content": {
+                        "description": "docker-compose.yaml of the app",
+                        "type": "string",
+                        "example": "services:\n  openclaw:\n    image: ghcr.io/hostinger/hvps-openclaw-microvm:latest\n"
+                    },
+                    "environment": {
+                        "description": "Current .env of the app; secret values come back as `__REDACTED__`",
+                        "type": "string",
+                        "example": "PORT=8080\nOPENCLAW_GATEWAY_TOKEN=__REDACTED__"
+                    }
+                },
+                "type": "object"
+            },
             "ManagedApps.V1.Catalog.CatalogApplicationSummaryResource": {
                 "properties": {
                     "id": {
@@ -35731,6 +35889,118 @@
                         "description": "Data center location continent",
                         "type": "string",
                         "example": "Europe"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Metrics.MetricsPointCollection": {
+                "description": "Array of [`ManagedApps.V1.Metrics.MetricsPointResource`](#model/managedappsv1metricsmetricspointresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Metrics.MetricsPointResource"
+                }
+            },
+            "ManagedApps.V1.Metrics.MetricsPointResource": {
+                "properties": {
+                    "timestamp": {
+                        "description": "Start of the interval, Unix timestamp",
+                        "type": "integer",
+                        "example": 1609452000
+                    },
+                    "cpu_usage_avg": {
+                        "description": "Average CPU usage over the interval, in percent",
+                        "type": "number",
+                        "format": "float",
+                        "example": 12.5,
+                        "nullable": true
+                    },
+                    "cpu_usage_max": {
+                        "description": "Peak CPU usage over the interval, in percent",
+                        "type": "number",
+                        "format": "float",
+                        "example": 47.9,
+                        "nullable": true
+                    },
+                    "memory_used_avg": {
+                        "description": "Average used memory over the interval, in bytes",
+                        "type": "integer",
+                        "example": 536870912,
+                        "nullable": true
+                    },
+                    "memory_used_max": {
+                        "description": "Peak used memory over the interval, in bytes",
+                        "type": "integer",
+                        "example": 805306368,
+                        "nullable": true
+                    },
+                    "memory_total": {
+                        "description": "Total memory of the virtual machine, in bytes",
+                        "type": "integer",
+                        "example": 2147483648,
+                        "nullable": true
+                    },
+                    "disk_used_avg": {
+                        "description": "Average used disk space over the interval, in bytes",
+                        "type": "integer",
+                        "example": 10737418240,
+                        "nullable": true
+                    },
+                    "disk_used_max": {
+                        "description": "Peak used disk space over the interval, in bytes",
+                        "type": "integer",
+                        "example": 12884901888,
+                        "nullable": true
+                    },
+                    "bandwidth_in": {
+                        "description": "Bytes received over the interval",
+                        "type": "integer",
+                        "example": 52428800,
+                        "nullable": true
+                    },
+                    "bandwidth_out": {
+                        "description": "Bytes sent over the interval",
+                        "type": "integer",
+                        "example": 10485760,
+                        "nullable": true
+                    },
+                    "bandwidth_month_total": {
+                        "description": "Bytes received and sent since the first of the month (UTC) up to this point",
+                        "type": "integer",
+                        "example": 6442450944
+                    },
+                    "cpu_limit": {
+                        "description": "CPU limit in percent, `null` without a limit",
+                        "type": "integer",
+                        "example": 50,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Metrics.MetricsResource": {
+                "properties": {
+                    "period": {
+                        "type": "string",
+                        "enum": [
+                            "daily",
+                            "weekly",
+                            "monthly",
+                            "6months"
+                        ],
+                        "example": "daily"
+                    },
+                    "resolution": {
+                        "description": "Interval each point covers",
+                        "type": "string",
+                        "enum": [
+                            "10m",
+                            "1h",
+                            "1d"
+                        ],
+                        "example": "10m"
+                    },
+                    "points": {
+                        "$ref": "#/components/schemas/ManagedApps.V1.Metrics.MetricsPointCollection"
                     }
                 },
                 "type": "object"
@@ -41283,6 +41553,34 @@
                     "nullable": true
                 }
             },
+            "managed_apps_metrics_period": {
+                "name": "period",
+                "in": "query",
+                "description": "Trailing time range: `daily` (last 24 hours, 10-minute points), `weekly` (last 7 days, 1-hour points),\n`monthly` (last 30 days, 1-hour points) or `6months` (last 180 days, 1-day points)",
+                "required": true,
+                "schema": {
+                    "type": "string",
+                    "enum": [
+                        "daily",
+                        "weekly",
+                        "monthly",
+                        "6months"
+                    ],
+                    "example": "daily"
+                }
+            },
+            "managed_apps_project_name": {
+                "name": "projectName",
+                "in": "path",
+                "description": "Docker Compose project name of the installed app",
+                "required": true,
+                "schema": {
+                    "type": "string",
+                    "maxLength": 63,
+                    "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+                    "example": "openclaw-x7k2"
+                }
+            },
             "managed_apps_virtual_machine_id": {
                 "name": "virtualMachineId",
                 "in": "path",
@@ -42326,6 +42624,12 @@
             "x-parent": "Managed Apps"
         },
         {
+            "name": "Managed Apps: Applications",
+            "description": "View the apps installed on a Managed apps virtual machine and\nread each app's docker-compose.yaml and .env.",
+            "x-displayName": "Applications",
+            "x-parent": "Managed Apps"
+        },
+        {
             "name": "Ecommerce"
         },
         {
@@ -42547,7 +42851,8 @@
             "name": "Managed Apps",
             "tags": [
                 "Managed Apps: Data centers",
-                "Managed Apps: Virtual machines"
+                "Managed Apps: Virtual machines",
+                "Managed Apps: Applications"
             ]
         },
         {
