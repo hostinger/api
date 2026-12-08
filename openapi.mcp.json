@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.7.0",
+        "version": "6.8.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -10325,6 +10325,65 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/service-notices": {
+            "get": {
+                "tags": [
+                    "Hosting: Service Notices"
+                ],
+                "summary": "List service notices",
+                "description": "Returns the restrictions and suspensions on the Web and Cloud hosting plans the authenticated\nclient owns or has full access to. It answers why a website is down, unreachable, suspended or\nshowing a visitor check (captcha), and every parameter is optional.\n\nEach item has a `type`: `recaptcha` (visitors pass a check before the website opens),\n`temporary_block` (requests are answered with HTTP 408 for a while), `ip_drop` (traffic to the\nserver IP is dropped), `database_restriction` (the database's users cannot connect for a while)\nor `suspension` (one website or the whole plan is suspended). `scope` tells what it applies to,\n`is_in_effect` whether it applies right now, and `note` carries the message from Hostinger about\nit; for a suspension it explains the reason when there is a message for it.\n\nItems in effect come first, then the newest. Ended ones are included; suspensions are listed\nfrom November 2026. Use `website_domains` to get what affects the given websites: their own\nitems and the plan-wide ones (whole plan, account, server IP, database).",
+                "operationId": "hosting_listServiceNoticesV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/page"
+                    },
+                    {
+                        "$ref": "#/components/parameters/per_page"
+                    },
+                    {
+                        "$ref": "#/components/parameters/service_notice_order_ids"
+                    },
+                    {
+                        "$ref": "#/components/parameters/service_notice_types"
+                    },
+                    {
+                        "$ref": "#/components/parameters/service_notice_website_domains"
+                    },
+                    {
+                        "$ref": "#/components/parameters/service_notice_is_in_effect"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Hosting.V1.ServiceNotices.ServiceNoticeCollection"
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
+                                        }
+                                    },
+                                    "type": "object"
                                 }
                             }
                         }
@@ -34081,6 +34140,140 @@
                 },
                 "type": "object"
             },
+            "Hosting.V1.ServiceNotices.ServiceNoticeCollection": {
+                "description": "Array of [`Hosting.V1.ServiceNotices.ServiceNoticeResource`](#model/hostingv1servicenoticesservicenoticeresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Hosting.V1.ServiceNotices.ServiceNoticeResource"
+                }
+            },
+            "Hosting.V1.ServiceNotices.ServiceNoticeResource": {
+                "description": "A restriction or suspension on the client's hosting",
+                "required": [
+                    "type",
+                    "reason",
+                    "note",
+                    "order_id",
+                    "scope",
+                    "username",
+                    "domain",
+                    "path",
+                    "ip",
+                    "database",
+                    "started_at",
+                    "expires_at",
+                    "ended_at",
+                    "is_in_effect"
+                ],
+                "properties": {
+                    "type": {
+                        "description": "`recaptcha`: visitors must pass a check before the website opens. `temporary_block`: requests\nare answered with HTTP 408 for a while. `ip_drop`: traffic to the server IP is dropped.\n`suspension`: the website (scope `vhost`) or the whole plan (scope `order`) is suspended.\n`database_restriction`: the database's users cannot connect to it for a while.",
+                        "type": "string",
+                        "enum": [
+                            "recaptcha",
+                            "temporary_block",
+                            "ip_drop",
+                            "suspension",
+                            "database_restriction"
+                        ],
+                        "example": "recaptcha"
+                    },
+                    "reason": {
+                        "description": "Latest reason given for it; null when none was given, and for suspensions",
+                        "type": "string",
+                        "enum": [
+                            "traffic_flood",
+                            "resource_overuse",
+                            "database_load",
+                            "slow_queries",
+                            "too_many_connections",
+                            "high_query_volume"
+                        ],
+                        "example": "traffic_flood",
+                        "nullable": true
+                    },
+                    "note": {
+                        "description": "Message from Hostinger about it, in plain text: the latest note given with a restriction, or the\nexplanation of a suspension's reason, which can still hold a placeholder Hostinger has no value\nfor, such as [mailbox]. Null when there is none",
+                        "type": "string",
+                        "example": "Queries on this database slowed the whole server down",
+                        "nullable": true
+                    },
+                    "order_id": {
+                        "description": "Order the notice belongs to",
+                        "type": "integer",
+                        "example": 123456
+                    },
+                    "scope": {
+                        "description": "What it applies to: `order` (the whole plan, every hosting account on it), `account` (one hosting\naccount, see `username`), `vhost` (one website, see `domain`), `path` (one path of a website, see\n`domain` and `path`), `ip` (the server IP, see `ip`) or `database` (one database, see `database`).",
+                        "type": "string",
+                        "enum": [
+                            "account",
+                            "vhost",
+                            "path",
+                            "ip",
+                            "database",
+                            "order"
+                        ],
+                        "example": "vhost"
+                    },
+                    "username": {
+                        "description": "Hosting account when scope is `account`; null otherwise",
+                        "type": "string",
+                        "example": "u123456789",
+                        "nullable": true
+                    },
+                    "domain": {
+                        "description": "Website when scope is `vhost` or `path`; null otherwise, and when the website was deleted",
+                        "type": "string",
+                        "example": "example.com",
+                        "nullable": true
+                    },
+                    "path": {
+                        "description": "Path of the website when scope is `path`; null otherwise",
+                        "type": "string",
+                        "example": "/shop/",
+                        "nullable": true
+                    },
+                    "ip": {
+                        "description": "Server IP whose traffic is dropped when scope is `ip`; null otherwise",
+                        "type": "string",
+                        "example": "185.185.185.185",
+                        "nullable": true
+                    },
+                    "database": {
+                        "description": "Database when scope is `database`; null otherwise",
+                        "type": "string",
+                        "example": "u123456789_shop",
+                        "nullable": true
+                    },
+                    "started_at": {
+                        "description": "When it started",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-10-26T10:30:00Z"
+                    },
+                    "expires_at": {
+                        "description": "When it ends by itself; null when it lasts until it is ended",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-10-26T11:30:00Z",
+                        "nullable": true
+                    },
+                    "ended_at": {
+                        "description": "When it was ended before it ran out; null otherwise",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-10-26T10:45:00Z",
+                        "nullable": true
+                    },
+                    "is_in_effect": {
+                        "description": "Whether it applies right now",
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
             "Hosting.V1.Ssl.SslStatusResource": {
                 "required": [
                     "status",
@@ -40870,6 +41063,82 @@
                     "nullable": false
                 }
             },
+            "service_notice_is_in_effect": {
+                "name": "is_in_effect",
+                "in": "query",
+                "description": "When true, returns only the notices that apply right now. When false, only the others. When omitted, all.",
+                "required": false,
+                "schema": {
+                    "type": "boolean",
+                    "example": true,
+                    "nullable": true
+                }
+            },
+            "service_notice_order_ids": {
+                "name": "order_ids",
+                "in": "query",
+                "description": "Only notices of these orders",
+                "required": false,
+                "style": "form",
+                "explode": false,
+                "schema": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    },
+                    "example": [
+                        12345,
+                        67890
+                    ],
+                    "nullable": true
+                }
+            },
+            "service_notice_types": {
+                "name": "types",
+                "in": "query",
+                "description": "Only notices of these types",
+                "required": false,
+                "style": "form",
+                "explode": false,
+                "schema": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum": [
+                            "recaptcha",
+                            "temporary_block",
+                            "ip_drop",
+                            "suspension",
+                            "database_restriction"
+                        ]
+                    },
+                    "example": [
+                        "suspension",
+                        "ip_drop"
+                    ],
+                    "nullable": true
+                }
+            },
+            "service_notice_website_domains": {
+                "name": "website_domains",
+                "in": "query",
+                "description": "Only what affects these websites: the notices on them and every notice of their plans (whole\nplan, account, server IP and database ones). Exact domains, a leading www. is ignored. At most 10.",
+                "required": false,
+                "style": "form",
+                "explode": false,
+                "schema": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "maxItems": 10,
+                    "example": [
+                        "example.com"
+                    ],
+                    "nullable": true
+                }
+            },
             "subdomain_path": {
                 "name": "subdomain",
                 "in": "path",
@@ -42017,6 +42286,12 @@
             "x-parent": "Hosting"
         },
         {
+            "name": "Hosting: Service Notices",
+            "description": "Restrictions and suspensions on Web and Cloud hosting plans. This\ncategory lists visitor checks, temporary blocks, server IP drops,\ndatabase restrictions and suspensions, in effect or already ended.",
+            "x-displayName": "Service Notices",
+            "x-parent": "Hosting"
+        },
+        {
             "name": "Hosting: SSL",
             "description": "Hosting: SSL",
             "x-displayName": "SSL",
@@ -42516,6 +42791,7 @@
                 "Hosting: PHP",
                 "Hosting: PocketBase",
                 "Hosting: Redirects",
+                "Hosting: Service Notices",
                 "Hosting: SSL",
                 "Hosting: Websites"
             ]
