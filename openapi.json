@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.4.1",
+        "version": "6.4.2",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -33182,6 +33182,16 @@
                             "bun"
                         ],
                         "example": "npm",
+                        "nullable": true
+                    },
+                    "runtime": {
+                        "description": "JavaScript runtime detected for the application",
+                        "type": "string",
+                        "enum": [
+                            "node",
+                            "bun"
+                        ],
+                        "example": "node",
                         "nullable": true
                     },
                     "available_scripts": {
