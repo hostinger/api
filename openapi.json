@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.8.0",
+        "version": "6.9.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -13091,6 +13091,94 @@
                 }
             }
         },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions/{actionId}": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Actions"
+                ],
+                "summary": "Get action",
+                "description": "Retrieve one action run on a Managed apps virtual machine, with its state.\n\nUse this endpoint to follow an action you started until it reaches `success` or `error`.",
+                "operationId": "managed-apps_getActionV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_action_id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Actions"
+                ],
+                "summary": "List actions",
+                "description": "Retrieve the actions run on a Managed apps virtual machine, such as setup, start, restart, app deploys and\nchanges, newest first, 50 per page, each with its state.\n\nUse this endpoint to see what happened to a virtual machine and whether its last change finished.",
+                "operationId": "managed-apps_listActionsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/page"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionCollection"
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
         "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications": {
             "get": {
                 "tags": [
@@ -13151,6 +13239,83 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationSettingsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Catalog"
+                ],
+                "summary": "Get catalog app",
+                "description": "Retrieve a catalog app with the variables its .env takes. Each variable's `default` is the value generated\nfor this virtual machine, such as a fresh access key, or the catalog default.\n\nUse this endpoint to see which variables an app needs before deploying it.",
+                "operationId": "managed-apps_getCatalogAppV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_catalog_application_id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Catalog.CatalogApplicationDetailsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Catalog"
+                ],
+                "summary": "List catalog apps",
+                "description": "Retrieve the complete list of Managed apps catalog apps, ordered by name; the list is the same for every\nvirtual machine.\n\nUse this endpoint to choose an app and find its catalog app ID.",
+                "operationId": "managed-apps_listCatalogAppsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Catalog.CatalogApplicationCollection"
                                 }
                             }
                         }
@@ -36521,6 +36686,50 @@
                 },
                 "type": "object"
             },
+            "ManagedApps.V1.Action.ActionCollection": {
+                "description": "Array of [`ManagedApps.V1.Action.ActionResource`](#model/managedappsv1actionactionresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+            },
+            "ManagedApps.V1.Action.ActionResource": {
+                "properties": {
+                    "id": {
+                        "description": "Action ID",
+                        "type": "integer",
+                        "example": 1831
+                    },
+                    "virtual_machine_id": {
+                        "description": "Virtual machine ID",
+                        "type": "string",
+                        "example": "0f9c1d2e-7b4a-4c3d-9e8f-1a2b3c4d5e6f"
+                    },
+                    "action": {
+                        "description": "What the action does, such as `virtual_machine_restart` or `docker_compose_restart`",
+                        "type": "string",
+                        "example": "docker_compose_restart"
+                    },
+                    "state": {
+                        "description": "`success` and `error` are final; the other states mean the action is queued or running",
+                        "type": "string",
+                        "enum": [
+                            "created",
+                            "pending",
+                            "delayed",
+                            "started",
+                            "success",
+                            "error"
+                        ],
+                        "example": "success"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
             "ManagedApps.V1.Application.ApplicationCollection": {
                 "description": "Array of [`ManagedApps.V1.Application.ApplicationResource`](#model/managedappsv1applicationapplicationresource)",
                 "type": "array",
@@ -36581,6 +36790,132 @@
                 },
                 "type": "object"
             },
+            "ManagedApps.V1.Catalog.CatalogApplicationCollection": {
+                "description": "Array of [`ManagedApps.V1.Catalog.CatalogApplicationResource`](#model/managedappsv1catalogcatalogapplicationresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Catalog.CatalogApplicationResource"
+                }
+            },
+            "ManagedApps.V1.Catalog.CatalogApplicationDetailsResource": {
+                "properties": {
+                    "id": {
+                        "description": "Catalog app ID",
+                        "type": "integer",
+                        "example": 6
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "OpenClaw"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "openclaw-microvm"
+                    },
+                    "category": {
+                        "type": "string",
+                        "example": "AI/ML"
+                    },
+                    "family": {
+                        "description": "Product the app belongs to; apps of one family are variants of the same product.\nCurrently `openclaw`, `hermes`, `n8n` or `paperclip`; more are added as new apps ship.",
+                        "type": "string",
+                        "example": "openclaw",
+                        "nullable": true
+                    },
+                    "channels": {
+                        "$ref": "#/components/schemas/ManagedApps.V1.Catalog.ChannelCollection"
+                    },
+                    "login_username": {
+                        "description": "Fixed username for signing in to the app, `null` when sign-in needs only the login secret",
+                        "type": "string",
+                        "example": "hermes",
+                        "nullable": true
+                    },
+                    "version": {
+                        "description": "Latest version the catalog offers, `null` when the app does not publish one",
+                        "type": "string",
+                        "example": "2026.11.10",
+                        "nullable": true
+                    },
+                    "documentation_url": {
+                        "type": "string",
+                        "example": "https://docs.openclaw.ai/",
+                        "nullable": true
+                    },
+                    "kb_url": {
+                        "description": "Hostinger knowledge base article",
+                        "type": "string",
+                        "example": "https://www.hostinger.com/support/openclaw",
+                        "nullable": true
+                    },
+                    "is_recommended": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "variables": {
+                        "$ref": "#/components/schemas/ManagedApps.V1.Catalog.VariableCollection"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Catalog.CatalogApplicationResource": {
+                "properties": {
+                    "id": {
+                        "description": "Catalog app ID",
+                        "type": "integer",
+                        "example": 6
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "OpenClaw"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "openclaw-microvm"
+                    },
+                    "category": {
+                        "type": "string",
+                        "example": "AI/ML"
+                    },
+                    "family": {
+                        "description": "Product the app belongs to; apps of one family are variants of the same product.\nCurrently `openclaw`, `hermes`, `n8n` or `paperclip`; more are added as new apps ship.",
+                        "type": "string",
+                        "example": "openclaw",
+                        "nullable": true
+                    },
+                    "channels": {
+                        "$ref": "#/components/schemas/ManagedApps.V1.Catalog.ChannelCollection"
+                    },
+                    "login_username": {
+                        "description": "Fixed username for signing in to the app, `null` when sign-in needs only the login secret",
+                        "type": "string",
+                        "example": "hermes",
+                        "nullable": true
+                    },
+                    "version": {
+                        "description": "Latest version the catalog offers, `null` when the app does not publish one",
+                        "type": "string",
+                        "example": "2026.11.10",
+                        "nullable": true
+                    },
+                    "documentation_url": {
+                        "type": "string",
+                        "example": "https://docs.openclaw.ai/",
+                        "nullable": true
+                    },
+                    "kb_url": {
+                        "description": "Hostinger knowledge base article",
+                        "type": "string",
+                        "example": "https://www.hostinger.com/support/openclaw",
+                        "nullable": true
+                    },
+                    "is_recommended": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
             "ManagedApps.V1.Catalog.CatalogApplicationSummaryResource": {
                 "properties": {
                     "id": {
@@ -36602,6 +36937,106 @@
                         "description": "Latest version the catalog offers, `null` when the app does not publish one",
                         "type": "string",
                         "example": "2026.11.10",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Catalog.ChannelCollection": {
+                "description": "Array of [`ManagedApps.V1.Catalog.ChannelResource`](#model/managedappsv1catalogchannelresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Catalog.ChannelResource"
+                }
+            },
+            "ManagedApps.V1.Catalog.ChannelResource": {
+                "properties": {
+                    "channel": {
+                        "description": "Messaging channel the bot connects to. Currently `telegram` or `whatsapp`; more may follow.",
+                        "type": "string",
+                        "example": "telegram"
+                    },
+                    "access": {
+                        "description": "How you get access to the bot once the channel is connected",
+                        "type": "string",
+                        "enum": [
+                            "pairing_code",
+                            "user_id_allowlist",
+                            "qr_code"
+                        ],
+                        "example": "pairing_code"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Catalog.VariableCollection": {
+                "description": "Array of [`ManagedApps.V1.Catalog.VariableResource`](#model/managedappsv1catalogvariableresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Catalog.VariableResource"
+                }
+            },
+            "ManagedApps.V1.Catalog.VariableResource": {
+                "properties": {
+                    "name": {
+                        "description": ".env variable name",
+                        "type": "string",
+                        "example": "OPENCLAW_GATEWAY_TOKEN"
+                    },
+                    "label": {
+                        "type": "string",
+                        "example": "Access key",
+                        "nullable": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Key to sign in to the OpenClaw dashboard",
+                        "nullable": true
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "text",
+                            "password",
+                            "email",
+                            "url",
+                            "textarea"
+                        ],
+                        "example": "password"
+                    },
+                    "is_input_visible": {
+                        "description": "Whether the user is expected to supply this value at setup",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_required": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "role": {
+                        "description": "What the variable holds, `null` for a variable without a special role",
+                        "type": "string",
+                        "enum": [
+                            "ai_provider_key",
+                            "platform_key",
+                            "admin_email",
+                            "admin_password",
+                            "admin_name",
+                            "login_secret"
+                        ],
+                        "example": "login_secret",
+                        "nullable": true
+                    },
+                    "provider": {
+                        "description": "AI provider whose key the variable holds, set only when `role` is `ai_provider_key`.\nCurrently `ai-router`, `openai`, `anthropic`, `xai` or `gemini`; more are added as providers ship.",
+                        "type": "string",
+                        "example": "openai",
+                        "nullable": true
+                    },
+                    "default": {
+                        "description": "Suggested value: generated for this virtual machine, or the catalog default",
+                        "type": "string",
+                        "example": "q8XvP2mLr0TzK4nWb7YcA1sD9fGh3JkE",
                         "nullable": true
                     }
                 },
@@ -42385,6 +42820,26 @@
                     "nullable": true
                 }
             },
+            "managed_apps_action_id": {
+                "name": "actionId",
+                "in": "path",
+                "description": "Action ID",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": 1831
+                }
+            },
+            "managed_apps_catalog_application_id": {
+                "name": "catalogApplicationId",
+                "in": "path",
+                "description": "Catalog app ID",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": 6
+                }
+            },
             "managed_apps_metrics_period": {
                 "name": "period",
                 "in": "query",
@@ -43477,6 +43932,18 @@
             "x-parent": "Managed Apps"
         },
         {
+            "name": "Managed Apps: Catalog",
+            "description": "Browse the apps a Managed apps virtual machine can run, with the\nmessaging channels each app connects to and the variables its\n.env takes.",
+            "x-displayName": "Catalog",
+            "x-parent": "Managed Apps"
+        },
+        {
+            "name": "Managed Apps: Actions",
+            "description": "Follow what happened on a Managed apps virtual machine: setup,\nstart, restart, app deploys and changes, snapshots and others,\neach with its state.",
+            "x-displayName": "Actions",
+            "x-parent": "Managed Apps"
+        },
+        {
             "name": "Ecommerce"
         },
         {
@@ -43706,7 +44173,9 @@
             "tags": [
                 "Managed Apps: Data centers",
                 "Managed Apps: Virtual machines",
-                "Managed Apps: Applications"
+                "Managed Apps: Applications",
+                "Managed Apps: Catalog",
+                "Managed Apps: Actions"
             ]
         },
         {
