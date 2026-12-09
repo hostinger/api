@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.11.0",
+        "version": "6.12.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -6958,6 +6958,123 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/accounts/{username}/backups": {
+            "post": {
+                "tags": [
+                    "Hosting: Backups"
+                ],
+                "summary": "Create account backup",
+                "description": "Requests a new backup of the whole hosting account: its files and databases. Use it to\ntake a fresh backup before changing a website, such as updating WordPress or its plugins.\n\nThe backup is created in the background: the response returns right away with the backup\nrequest in `status: pending`. Poll\nGET /api/hosting/v1/accounts/{username}/backups/requests every minute or so and find the\nrequest by its `id`: it becomes `completed` with the `archive_id` of the new backup, or\n`failed` with the reason in `error`. Requests are listed for a few hours only.\n\nOnly one backup of an account can be created at a time: while one is pending the endpoint\nreturns 409 with its `backup_request_id`; follow that request instead of retrying.\n\nA backup cannot be requested within 24 hours of the previous manual backup, or within\n1 hour of an automatic one: the endpoint then returns 429 with a `Retry-After` header\ngiving the seconds to wait. Do not retry before then.\n\nReturns 422 when the hosting plan does not include manual backups: they come with Business\nand higher plans, not with Starter, Premium or free trial plans.\nProvide the hosting account username in the path; it can be obtained from\nGET /api/hosting/v1/websites (the `username` field).",
+                "operationId": "hosting_createAccountBackupV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRequestResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Hosting.V1.Response.BackupRequestConflictResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/accounts/{username}/backups/requests": {
+            "get": {
+                "tags": [
+                    "Hosting: Backups"
+                ],
+                "summary": "List account backup requests",
+                "description": "Returns the recent backup requests of the hosting account, newest first. Use it to follow a\nbackup requested with POST /api/hosting/v1/accounts/{username}/backups: find the request by\nits `id`. It stays `pending` while the backup is created, then becomes `completed` with the\n`archive_id` of the new backup, or `failed` with the reason in `error`.\n\nBackups requested through this API have the type `create`. The list can also contain\n`download_prepare` requests, which follow a backup being prepared for download in hPanel.\n\nRequests are listed for a few hours only; a request that no longer appears is not running.",
+                "operationId": "hosting_listAccountBackupRequestsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRequestCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/accounts/{username}/backups/restores": {
+            "get": {
+                "tags": [
+                    "Hosting: Backups"
+                ],
+                "summary": "List account backup restores",
+                "description": "Returns the 10 most recent backup restores of the hosting account, newest first, in any\nstatus. Use it to check whether a restore is still `processing`, has `completed`, or has\n`failed`; a failed restore gives the reason in `error` and `error_code` when one was\nrecorded. A restore of the account is running when any listed restore is `processing`.\n\nEach restore says what it restored: `domain` for a website, `paths` for files and\n`database_name` for a database. Website and WordPress restores list their files and\ndatabase steps under `children`, each with its own status.\n\nUse `types` to list only restores of some types, e.g. `types=files,databases`.",
+                "operationId": "hosting_listAccountBackupRestoresV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    },
+                    {
+                        "$ref": "#/components/parameters/hosting_backup_restore_types"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRestoreCollection"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -33017,6 +33134,301 @@
                 },
                 "type": "object"
             },
+            "Hosting.V1.Backups.BackupRequestCollection": {
+                "description": "Array of [`Hosting.V1.Backups.BackupRequestResource`](#model/hostingv1backupsbackuprequestresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRequestResource"
+                }
+            },
+            "Hosting.V1.Backups.BackupRequestResource": {
+                "description": "Backup operation running in the background.",
+                "required": [
+                    "id",
+                    "type",
+                    "status",
+                    "created_at",
+                    "updated_at",
+                    "error",
+                    "archive_id",
+                    "snapshot_id"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "Backup request ID (UUID), as returned when the backup was requested",
+                        "type": "string",
+                        "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57"
+                    },
+                    "type": {
+                        "description": "`create` for a backup of the account, such as one requested through this API;\n`download_prepare` for a backup being prepared for download in hPanel.",
+                        "type": "string",
+                        "enum": [
+                            "create",
+                            "download_prepare"
+                        ],
+                        "example": "create"
+                    },
+                    "status": {
+                        "description": "`pending` while the operation runs, then `completed` or `failed`",
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "completed",
+                            "failed"
+                        ],
+                        "example": "completed"
+                    },
+                    "created_at": {
+                        "description": "When the backup operation was requested",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-19T08:15:00Z"
+                    },
+                    "updated_at": {
+                        "description": "When the status last changed",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-19T08:21:10Z"
+                    },
+                    "error": {
+                        "description": "Why the operation failed, `null` unless the status is `failed`",
+                        "type": "string",
+                        "example": "A backup was created recently, try again later",
+                        "nullable": true
+                    },
+                    "archive_id": {
+                        "description": "ID of the created backup, `null` until a `create` request is `completed`",
+                        "type": "string",
+                        "example": "0a1b2c3d4e5f60718293a4b5c6d7e8f9",
+                        "nullable": true
+                    },
+                    "snapshot_id": {
+                        "description": "ID of the backup part being prepared for download, `null` unless the type is `download_prepare`",
+                        "type": "string",
+                        "example": "121dba56",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Hosting.V1.Backups.BackupRestoreCollection": {
+                "description": "Array of [`Hosting.V1.Backups.BackupRestoreResource`](#model/hostingv1backupsbackuprestoreresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRestoreResource"
+                }
+            },
+            "Hosting.V1.Backups.BackupRestoreResource": {
+                "description": "Backup restore of a hosting account.",
+                "required": [
+                    "id",
+                    "snapshot_name",
+                    "domain",
+                    "paths",
+                    "database_name",
+                    "type",
+                    "status",
+                    "error",
+                    "error_code",
+                    "created_at",
+                    "completed_at",
+                    "children"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID of the restore",
+                        "type": "integer",
+                        "example": 123456
+                    },
+                    "snapshot_name": {
+                        "description": "Name of the restored backup part, `null` for website and WordPress restores",
+                        "type": "string",
+                        "example": "files-u123456789-20261104194506-hostbackup",
+                        "nullable": true
+                    },
+                    "domain": {
+                        "description": "Domain of the restored website, followed by its subdirectory when it has one; `null` for other restores",
+                        "type": "string",
+                        "example": "example.com",
+                        "nullable": true
+                    },
+                    "paths": {
+                        "description": "Restored files and directories, each the account username followed by the path inside the home directory; the username alone means the whole home directory. Website and WordPress restores list the paths of their files step. `null` when the whole files backup was restored, the restore has no files, or the paths were not recorded",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "u123456789/domains/example.com/public_html"
+                        },
+                        "example": [
+                            "u123456789/domains/example.com/public_html/wp-content"
+                        ],
+                        "nullable": true
+                    },
+                    "database_name": {
+                        "description": "Restored database; website and WordPress restores show the database of their database step. `null` when the restore has no database",
+                        "type": "string",
+                        "example": "u123456789_wp",
+                        "nullable": true
+                    },
+                    "type": {
+                        "description": "What was restored",
+                        "type": "string",
+                        "enum": [
+                            "files",
+                            "databases",
+                            "websites",
+                            "wordpress"
+                        ],
+                        "example": "files"
+                    },
+                    "status": {
+                        "description": "`processing` while the restore runs, then `completed` or `failed`",
+                        "type": "string",
+                        "enum": [
+                            "processing",
+                            "completed",
+                            "failed"
+                        ],
+                        "example": "failed"
+                    },
+                    "error": {
+                        "description": "Why the restore failed, `null` when it did not fail or no reason was recorded",
+                        "type": "string",
+                        "example": "Not enough disk space to restore the backup. Free up space or upgrade the plan and try again.",
+                        "nullable": true
+                    },
+                    "error_code": {
+                        "description": "Machine-readable reason of `error`, such as `disk_quota_exceeded`, `null` when `error` is `null`. A restore with steps reports the failure of the step that failed; `unknown` when the failure is not recognised. New codes can be added, so handle unlisted values",
+                        "type": "string",
+                        "example": "disk_quota_exceeded",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "description": "When the restore was started",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-10T08:15:00Z"
+                    },
+                    "completed_at": {
+                        "description": "When the restore finished, `null` while it is processing",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-10T08:17:30Z",
+                        "nullable": true
+                    },
+                    "children": {
+                        "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRestoreStepCollection"
+                    }
+                },
+                "type": "object"
+            },
+            "Hosting.V1.Backups.BackupRestoreStepCollection": {
+                "description": "Array of [`Hosting.V1.Backups.BackupRestoreStepResource`](#model/hostingv1backupsbackuprestorestepresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRestoreStepResource"
+                }
+            },
+            "Hosting.V1.Backups.BackupRestoreStepResource": {
+                "description": "Step of a website or WordPress backup restore.",
+                "required": [
+                    "id",
+                    "snapshot_name",
+                    "domain",
+                    "paths",
+                    "database_name",
+                    "type",
+                    "status",
+                    "error",
+                    "error_code",
+                    "created_at",
+                    "completed_at"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID of the restore step",
+                        "type": "integer",
+                        "example": 123457
+                    },
+                    "snapshot_name": {
+                        "description": "Name of the restored backup part",
+                        "type": "string",
+                        "example": "files-u123456789-20261104194506-hostbackup",
+                        "nullable": true
+                    },
+                    "domain": {
+                        "description": "Domain of the restored website, `null` when the step has none",
+                        "type": "string",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "paths": {
+                        "description": "Restored files and directories, each the account username followed by the path inside the home directory; `null` when the step restored no files or the paths were not recorded",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "u123456789/domains/example.com/public_html"
+                        },
+                        "example": [
+                            "u123456789/domains/example.com/public_html"
+                        ],
+                        "nullable": true
+                    },
+                    "database_name": {
+                        "description": "Restored database, `null` when the step has no database",
+                        "type": "string",
+                        "example": "u123456789_wp",
+                        "nullable": true
+                    },
+                    "type": {
+                        "description": "What the step restores",
+                        "type": "string",
+                        "enum": [
+                            "files",
+                            "databases",
+                            "websites",
+                            "wordpress"
+                        ],
+                        "example": "files"
+                    },
+                    "status": {
+                        "description": "`processing` while the step runs, then `completed` or `failed`",
+                        "type": "string",
+                        "enum": [
+                            "processing",
+                            "completed",
+                            "failed"
+                        ],
+                        "example": "completed"
+                    },
+                    "error": {
+                        "description": "Why the step failed, `null` when it did not fail or no reason was recorded",
+                        "type": "string",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "error_code": {
+                        "description": "Machine-readable reason of `error`, `null` when `error` is `null`",
+                        "type": "string",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "description": "When the step was started",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-10T08:15:02Z"
+                    },
+                    "completed_at": {
+                        "description": "When the step finished, `null` while it is processing",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-10T08:21:05Z",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "Hosting.V1.Cache.CacheStatusResource": {
                 "required": [
                     "is_enabled",
@@ -41808,6 +42220,39 @@
                 },
                 "x-scalar-ignore": true
             },
+            "Hosting.V1.Response.BackupRequestConflictResponse": {
+                "description": "Conflict response: a backup of the account is already being created. Poll GET /api/hosting/v1/accounts/{username}/backups/requests for the returned `backup_request_id` until it is `completed` or `failed`. When `backup_request_id` is null, wait and list the requests.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "required": [
+                                "message",
+                                "backup_request_id"
+                            ],
+                            "properties": {
+                                "message": {
+                                    "description": "Message of the error",
+                                    "type": "string",
+                                    "example": "Error message"
+                                },
+                                "backup_request_id": {
+                                    "description": "ID (UUID) of the backup request that is already pending",
+                                    "type": "string",
+                                    "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57",
+                                    "nullable": true
+                                },
+                                "correlation_id": {
+                                    "description": "Request correlation ID",
+                                    "type": "string",
+                                    "example": "26a91bd9-f8c8-4a83-9df9-83e23d696fe3"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "x-scalar-ignore": true
+            },
             "Hosting.V1.Response.JobConflictResponse": {
                 "description": "Conflict response: the same operation is already queued or running. Poll `Get job status` with the returned `job_id` until it is `succeeded` or `failed`, then retry the request. When `job_id` is null, wait and retry the request.",
                 "content": {
@@ -42271,6 +42716,31 @@
                 "schema": {
                     "type": "string",
                     "example": "123e4567-e89b-12d3-a456-426614174000"
+                }
+            },
+            "hosting_backup_restore_types": {
+                "name": "types",
+                "in": "query",
+                "description": "Filter by restore type, e.g. files,databases. Accepts a comma-separated list. When omitted, restores of every type are listed.",
+                "required": false,
+                "style": "form",
+                "explode": false,
+                "schema": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum": [
+                            "files",
+                            "databases",
+                            "websites",
+                            "wordpress"
+                        ]
+                    },
+                    "example": [
+                        "files",
+                        "databases"
+                    ],
+                    "nullable": true
                 }
             },
             "build_uuid_path": {
@@ -43659,6 +44129,12 @@
             "name": "Hosting"
         },
         {
+            "name": "Hosting: Backups",
+            "description": "Hosting: Backups",
+            "x-displayName": "Backups",
+            "x-parent": "Hosting"
+        },
+        {
             "name": "Hosting: Cache",
             "description": "Hosting: Cache",
             "x-displayName": "Cache",
@@ -44242,6 +44718,7 @@
         {
             "name": "Hosting",
             "tags": [
+                "Hosting: Backups",
                 "Hosting: Cache",
                 "Hosting: CDN",
                 "Hosting: Cron Jobs",
