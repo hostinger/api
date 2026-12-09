@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.17.0",
+        "version": "6.18.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -39,6 +39,156 @@
         }
     ],
     "paths": {
+        "/api/ai-router/v1/keys/{keyId}": {
+            "delete": {
+                "tags": [
+                    "AI Router: API keys"
+                ],
+                "summary": "Delete AI Router API key",
+                "description": "Delete a specified AI Router API key.\n\nThe key stops working immediately: every request made with it is rejected from then on. This cannot\nbe undone, and a deleted key cannot be restored. Create a new key if you need access again.\n\nUse this endpoint to revoke a key that is no longer needed or may have leaked.",
+                "operationId": "ai-router_deleteAIRouterAPIKeyV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/keyId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success empty response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "AI Router: API keys"
+                ],
+                "summary": "Set AI Router API key limits",
+                "description": "Set the limits of a specified AI Router API key: its daily and monthly spend caps in credits\n(1 credit = $0.01), blocked models, expiry date, whether it is the default key and whether unsupported\nrequest parameters are stripped.\n\nOnly the fields you send are changed. Send `null` to clear a cap, the blocked models or the expiry.\nA key's name cannot be changed.\n\nUse this endpoint to cap spending or restrict models on an existing key.",
+                "operationId": "ai-router_setAIRouterAPIKeyLimitsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/keyId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AIRouter.V1.Key.UpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AIRouter.V1.Key.KeyResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ai-router/v1/keys": {
+            "get": {
+                "tags": [
+                    "AI Router: API keys"
+                ],
+                "summary": "Get AI Router API keys",
+                "description": "Retrieve all AI Router API keys of your account, newest first, with their spend caps, blocked models\nand expiry. Plaintext keys are never included; each key shows a masked version for display.\n\nUse this endpoint to review the keys that can call the AI Router and the limits set on each.",
+                "operationId": "ai-router_getAIRouterAPIKeysV1",
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AIRouter.V1.Key.KeyCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "AI Router: API keys"
+                ],
+                "summary": "Create AI Router API key",
+                "description": "Create a new AI Router API key, optionally with daily and monthly spend caps in credits\n(1 credit = $0.01), blocked models and an expiry date.\n\nThe response contains the plaintext key in `api_key`. Store it securely: pass it as a Bearer token in\nthe `Authorization` header of your AI Router requests. The first key of an account becomes its\ndefault key. An account can have up to 256 keys.\n\nUse this endpoint to give an application or teammate its own key to the AI Router.",
+                "operationId": "ai-router_createAIRouterAPIKeyV1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AIRouter.V1.Key.StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AIRouter.V1.Key.KeySecretResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/agency-hosting/v1/orders/{order_id}/datacenters": {
             "get": {
                 "tags": [
@@ -21529,6 +21679,99 @@
                 },
                 "type": "object"
             },
+            "AIRouter.V1.Key.StoreRequest": {
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "API key name",
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "Production"
+                    },
+                    "budget_daily": {
+                        "description": "Daily spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1",
+                        "type": "number",
+                        "example": 1050,
+                        "nullable": true
+                    },
+                    "budget_monthly": {
+                        "description": "Monthly spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1",
+                        "type": "number",
+                        "example": 10000,
+                        "nullable": true
+                    },
+                    "blocked_models": {
+                        "description": "Model codes this key cannot call, from the AI Router model catalog",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "gpt-4o"
+                        },
+                        "maxItems": 256,
+                        "nullable": true
+                    },
+                    "expires_at": {
+                        "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2030-01-01T00:00:00Z",
+                        "nullable": true
+                    },
+                    "is_strict_parameter_mode": {
+                        "description": "Strip request parameters the model does not support before it is called",
+                        "type": "boolean",
+                        "default": false,
+                        "example": false
+                    }
+                },
+                "type": "object"
+            },
+            "AIRouter.V1.Key.UpdateRequest": {
+                "properties": {
+                    "budget_daily": {
+                        "description": "Daily spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1",
+                        "type": "number",
+                        "example": 1050,
+                        "nullable": true
+                    },
+                    "budget_monthly": {
+                        "description": "Monthly spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1. Must not be below `budget_daily`",
+                        "type": "number",
+                        "example": 10000,
+                        "nullable": true
+                    },
+                    "blocked_models": {
+                        "description": "Model codes this key cannot call, from the AI Router model catalog. Replaces the current list; `null` clears it",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "gpt-4o"
+                        },
+                        "maxItems": 256,
+                        "nullable": true
+                    },
+                    "expires_at": {
+                        "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2030-01-01T00:00:00Z",
+                        "nullable": true
+                    },
+                    "is_default": {
+                        "description": "`true` makes this the account's default key and unsets the previous one; `false` on the current default key leaves the account without one",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_strict_parameter_mode": {
+                        "description": "Strip request parameters the model does not support before it is called",
+                        "type": "boolean",
+                        "example": false
+                    }
+                },
+                "type": "object"
+            },
             "AgencyHosting.V1.Domains.ChangeDomainRequest": {
                 "required": [
                     "domain"
@@ -27141,6 +27384,142 @@
                             "twentytwenty",
                             "twentytwentyone"
                         ]
+                    }
+                },
+                "type": "object"
+            },
+            "AIRouter.V1.Key.KeyCollection": {
+                "description": "Array of [`AIRouter.V1.Key.KeyResource`](#model/airouterv1keykeyresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AIRouter.V1.Key.KeyResource"
+                }
+            },
+            "AIRouter.V1.Key.KeyResource": {
+                "properties": {
+                    "id": {
+                        "description": "API key ID",
+                        "type": "integer",
+                        "example": 42
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Production"
+                    },
+                    "budget_daily": {
+                        "description": "Daily spend cap in credits (1 credit = $0.01), `null` when unlimited",
+                        "type": "string",
+                        "example": "1050.00",
+                        "nullable": true
+                    },
+                    "budget_monthly": {
+                        "description": "Monthly spend cap in credits (1 credit = $0.01), `null` when unlimited",
+                        "type": "string",
+                        "example": "10000.00",
+                        "nullable": true
+                    },
+                    "blocked_models": {
+                        "description": "Model codes this key cannot call",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "gpt-4o"
+                        }
+                    },
+                    "expires_at": {
+                        "description": "When the key stops working, `null` when it never expires",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2030-01-01T00:00:00Z",
+                        "nullable": true
+                    },
+                    "is_default": {
+                        "description": "Whether this is the account's default key",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_strict_parameter_mode": {
+                        "description": "Whether request parameters the model does not support are stripped before it is called",
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "masked_api_key": {
+                        "description": "Masked key for display, `null` when the plaintext key is not stored",
+                        "type": "string",
+                        "example": "sk-hstgr-ab......c912",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-01T10:00:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "AIRouter.V1.Key.KeySecretResource": {
+                "properties": {
+                    "id": {
+                        "description": "API key ID",
+                        "type": "integer",
+                        "example": 42
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Production"
+                    },
+                    "budget_daily": {
+                        "description": "Daily spend cap in credits (1 credit = $0.01), `null` when unlimited",
+                        "type": "string",
+                        "example": "1050.00",
+                        "nullable": true
+                    },
+                    "budget_monthly": {
+                        "description": "Monthly spend cap in credits (1 credit = $0.01), `null` when unlimited",
+                        "type": "string",
+                        "example": "10000.00",
+                        "nullable": true
+                    },
+                    "blocked_models": {
+                        "description": "Model codes this key cannot call",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "gpt-4o"
+                        }
+                    },
+                    "expires_at": {
+                        "description": "When the key stops working, `null` when it never expires",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2030-01-01T00:00:00Z",
+                        "nullable": true
+                    },
+                    "is_default": {
+                        "description": "Whether this is the account's default key",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_strict_parameter_mode": {
+                        "description": "Whether request parameters the model does not support are stripped before it is called",
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "masked_api_key": {
+                        "description": "Masked key for display, `null` when the plaintext key is not stored",
+                        "type": "string",
+                        "example": "sk-hstgr-ab......c912",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-01T10:00:00Z"
+                    },
+                    "api_key": {
+                        "description": "Plaintext API key. Store it securely and pass it as a Bearer token to the AI Router",
+                        "type": "string",
+                        "example": "sk-hstgr-abcdef0123456789abcdef0123456789c912"
                     }
                 },
                 "type": "object"
@@ -42032,6 +42411,16 @@
             }
         },
         "parameters": {
+            "keyId": {
+                "name": "keyId",
+                "in": "path",
+                "description": "AI Router API key ID",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": 42
+                }
+            },
             "agency_cron_job_uuid_path": {
                 "name": "uuid",
                 "in": "path",
@@ -43716,6 +44105,15 @@
             "x-parent": "Agent Readiness"
         },
         {
+            "name": "AI Router"
+        },
+        {
+            "name": "AI Router: API keys",
+            "description": "Manage the API keys used to call the Hostinger AI Router, an\nOpenAI-compatible LLM gateway. Each key can carry its own daily\nand monthly spend caps, a list of blocked models and an expiry\ndate. Pass the key as a Bearer token in the `Authorization`\nheader of your inference requests.",
+            "x-displayName": "API keys",
+            "x-parent": "AI Router"
+        },
+        {
             "name": "Billing"
         },
         {
@@ -44427,6 +44825,12 @@
             "tags": [
                 "Agent Readiness: Scans",
                 "Agent Readiness: Checks"
+            ]
+        },
+        {
+            "name": "AI Router",
+            "tags": [
+                "AI Router: API keys"
             ]
         },
         {
