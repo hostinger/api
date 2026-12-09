@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.19.0",
+        "version": "6.20.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -39,6 +39,79 @@
         }
     ],
     "paths": {
+        "/api/ai-router/v1/budget": {
+            "get": {
+                "tags": [
+                    "AI Router: Budget"
+                ],
+                "summary": "Get AI Router account budget",
+                "description": "Retrieve the account-wide daily and monthly spend caps in credits (1 credit = $0.01). They apply to all\nAPI keys together, on top of each key's own caps.\n\nReturns 404 until the account has created its first API key.\n\nUse this endpoint to check how much the account can spend through the AI Router.",
+                "operationId": "ai-router_getAIRouterAccountBudgetV1",
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AIRouter.V1.Budget.BudgetResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "AI Router: Budget"
+                ],
+                "summary": "Set AI Router account budget",
+                "description": "Set the account-wide daily and monthly spend caps in credits (1 credit = $0.01). They apply to all API\nkeys together, on top of each key's own caps.\n\nSend both fields every time: this replaces both caps. Send `0` or `null` to make a cap unlimited.\nThe daily cap must not exceed the monthly cap.\n\nReturns 404 until the account has created its first API key.\n\nUse this endpoint to cap what the whole account can spend through the AI Router.",
+                "operationId": "ai-router_setAIRouterAccountBudgetV1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AIRouter.V1.Budget.UpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AIRouter.V1.Budget.BudgetResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/ai-router/v1/keys/{keyId}": {
             "delete": {
                 "tags": [
@@ -254,6 +327,112 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ai-router/v1/models": {
+            "get": {
+                "tags": [
+                    "AI Router: Models"
+                ],
+                "summary": "Get AI Router models",
+                "description": "Retrieve the models available through the AI Router, with their context size, token limits, supported\nendpoints and parameters, and per-token prices in credits (1 credit = $0.01).\n\nUse this endpoint to pick a model code to call, or to list in an API key's `blocked_models`.",
+                "operationId": "ai-router_getAIRouterModelsV1",
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AIRouter.V1.Model.ModelCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ai-router/v1/usage/keys/{keyId}": {
+            "get": {
+                "tags": [
+                    "AI Router: Usage"
+                ],
+                "summary": "Get AI Router API key usage",
+                "description": "Retrieve AI Router usage of a specified API key over a trailing period: requests, errors, token counts,\naverage latency and credits charged (1 credit = $0.01). The response holds totals for the period and\nhourly or daily buckets, each broken down per model.\n\nUse this endpoint to see what a single application or teammate spends through its key.",
+                "operationId": "ai-router_getAIRouterAPIKeyUsageV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/keyId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/ai_router_usage_period"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AIRouter.V1.Usage.UsageStatsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ai-router/v1/usage": {
+            "get": {
+                "tags": [
+                    "AI Router: Usage"
+                ],
+                "summary": "Get AI Router account usage",
+                "description": "Retrieve AI Router usage of your whole account over a trailing period: requests, errors, token counts,\naverage latency and credits charged (1 credit = $0.01). The response holds totals for the period and\nhourly or daily buckets, each broken down per model.\n\nUse this endpoint to track spending and traffic across all of your API keys.",
+                "operationId": "ai-router_getAIRouterAccountUsageV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/ai_router_usage_period"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AIRouter.V1.Usage.UsageStatsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -21751,6 +21930,27 @@
                 },
                 "type": "object"
             },
+            "AIRouter.V1.Budget.UpdateRequest": {
+                "required": [
+                    "budget_daily",
+                    "budget_monthly"
+                ],
+                "properties": {
+                    "budget_daily": {
+                        "description": "Account-wide daily spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1",
+                        "type": "number",
+                        "example": 1050,
+                        "nullable": true
+                    },
+                    "budget_monthly": {
+                        "description": "Account-wide monthly spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1. Must not be below `budget_daily`",
+                        "type": "number",
+                        "example": 10000,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "AIRouter.V1.Key.StoreRequest": {
                 "required": [
                     "name"
@@ -21840,6 +22040,22 @@
                         "description": "Strip request parameters the model does not support before it is called",
                         "type": "boolean",
                         "example": false
+                    }
+                },
+                "type": "object"
+            },
+            "AIRouter.V1.Usage.ShowRequest": {
+                "properties": {
+                    "period": {
+                        "type": "string",
+                        "default": "24h",
+                        "enum": [
+                            "1h",
+                            "24h",
+                            "7d",
+                            "30d"
+                        ],
+                        "example": "7d"
                     }
                 },
                 "type": "object"
@@ -27460,6 +27676,23 @@
                 },
                 "type": "object"
             },
+            "AIRouter.V1.Budget.BudgetResource": {
+                "properties": {
+                    "budget_daily": {
+                        "description": "Account-wide daily spend cap in credits (1 credit = $0.01), `null` when unlimited",
+                        "type": "string",
+                        "example": "1050.00",
+                        "nullable": true
+                    },
+                    "budget_monthly": {
+                        "description": "Account-wide monthly spend cap in credits (1 credit = $0.01), `null` when unlimited",
+                        "type": "string",
+                        "example": "10000.00",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "AIRouter.V1.Key.KeyCollection": {
                 "description": "Array of [`AIRouter.V1.Key.KeyResource`](#model/airouterv1keykeyresource)",
                 "type": "array",
@@ -27592,6 +27825,315 @@
                         "description": "Plaintext API key. Store it securely and pass it as a Bearer token to the AI Router",
                         "type": "string",
                         "example": "sk-hstgr-abcdef0123456789abcdef0123456789c912"
+                    }
+                },
+                "type": "object"
+            },
+            "AIRouter.V1.Model.ModelCollection": {
+                "description": "Array of [`AIRouter.V1.Model.ModelResource`](#model/airouterv1modelmodelresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AIRouter.V1.Model.ModelResource"
+                }
+            },
+            "AIRouter.V1.Model.ModelPricingResource": {
+                "properties": {
+                    "input_cost_per_token": {
+                        "description": "Credits (1 credit = $0.01) per input token, 10 decimal places",
+                        "type": "string",
+                        "example": "0.0001250000"
+                    },
+                    "output_cost_per_token": {
+                        "description": "Credits (1 credit = $0.01) per output token, 10 decimal places",
+                        "type": "string",
+                        "example": "0.0010000000"
+                    },
+                    "cache_read_cost_per_token": {
+                        "description": "Credits (1 credit = $0.01) per input token read from the cache, 10 decimal places, `null` when not priced",
+                        "type": "string",
+                        "example": "0.0000125000",
+                        "nullable": true
+                    },
+                    "cache_write_cost_per_token": {
+                        "description": "Credits (1 credit = $0.01) per input token written to the cache, 10 decimal places, `null` when not priced",
+                        "type": "string",
+                        "example": "0.0001562500",
+                        "nullable": true
+                    },
+                    "cache_write_1h_cost_per_token": {
+                        "description": "Credits (1 credit = $0.01) per input token written to the one-hour cache, 10 decimal places, `null` when not priced",
+                        "type": "string",
+                        "example": "0.0002500000",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "AIRouter.V1.Model.ModelResource": {
+                "properties": {
+                    "id": {
+                        "description": "Model ID",
+                        "type": "integer",
+                        "example": 7
+                    },
+                    "code": {
+                        "description": "Model code to pass as `model` in AI Router requests and in a key's `blocked_models`",
+                        "type": "string",
+                        "example": "gpt-5"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "GPT-5"
+                    },
+                    "owned_by": {
+                        "description": "Model provider",
+                        "type": "string",
+                        "example": "openai",
+                        "nullable": true
+                    },
+                    "is_featured": {
+                        "description": "Whether the model is highlighted in the catalog",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "labels": {
+                        "description": "Display labels, in catalog order",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "Reasoning"
+                        }
+                    },
+                    "pricing": {
+                        "$ref": "#/components/schemas/AIRouter.V1.Model.ModelPricingResource"
+                    },
+                    "max_input_tokens": {
+                        "description": "Most input tokens a request can send",
+                        "type": "integer",
+                        "example": 272000,
+                        "nullable": true
+                    },
+                    "max_output_tokens": {
+                        "description": "Most tokens a response can contain",
+                        "type": "integer",
+                        "example": 128000,
+                        "nullable": true
+                    },
+                    "context_size": {
+                        "description": "Context window in tokens",
+                        "type": "integer",
+                        "example": 400000
+                    },
+                    "expiration_date": {
+                        "description": "When the model stops being available, `null` when no date is set",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2027-06-30T00:00:00Z",
+                        "nullable": true
+                    },
+                    "supported_parameters": {
+                        "description": "Request parameters the model accepts, `null` when not declared",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "temperature"
+                        },
+                        "nullable": true
+                    },
+                    "supported_endpoints": {
+                        "description": "AI Router endpoints the model can be called through",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "/v1/chat/completions"
+                        }
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-09-01T10:00:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "AIRouter.V1.Usage.UsageMetricsResource": {
+                "properties": {
+                    "requests": {
+                        "type": "integer",
+                        "example": 128
+                    },
+                    "errors": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "input_tokens": {
+                        "type": "integer",
+                        "example": 12500
+                    },
+                    "output_tokens": {
+                        "type": "integer",
+                        "example": 4300
+                    },
+                    "cache_read_tokens": {
+                        "type": "integer",
+                        "example": 700
+                    },
+                    "cache_write_tokens": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "charged_cost": {
+                        "description": "Credits charged (1 credit = $0.01), 8 decimal places",
+                        "type": "string",
+                        "example": "12.34567800"
+                    },
+                    "cache_optimization": {
+                        "description": "Credits saved by prompt caching (1 credit = $0.01), 8 decimal places, informational only",
+                        "type": "string",
+                        "example": "3.21000000"
+                    },
+                    "avg_latency_ms": {
+                        "description": "Mean request latency in milliseconds, `0` when there were no requests",
+                        "type": "integer",
+                        "example": 812
+                    }
+                },
+                "type": "object"
+            },
+            "AIRouter.V1.Usage.UsageStatsBucketResource": {
+                "properties": {
+                    "date": {
+                        "description": "Bucket start in UTC, formatted `Y-m-d H:i:s`. Daily buckets start at 00:00:00",
+                        "type": "string",
+                        "example": "2026-12-01 00:00:00"
+                    },
+                    "requests": {
+                        "type": "integer",
+                        "example": 128
+                    },
+                    "errors": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "input_tokens": {
+                        "type": "integer",
+                        "example": 12500
+                    },
+                    "output_tokens": {
+                        "type": "integer",
+                        "example": 4300
+                    },
+                    "cache_read_tokens": {
+                        "type": "integer",
+                        "example": 700
+                    },
+                    "cache_write_tokens": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "charged_cost": {
+                        "description": "Credits charged (1 credit = $0.01), 8 decimal places",
+                        "type": "string",
+                        "example": "12.34567800"
+                    },
+                    "cache_optimization": {
+                        "description": "Credits saved by prompt caching (1 credit = $0.01), 8 decimal places, informational only",
+                        "type": "string",
+                        "example": "3.21000000"
+                    },
+                    "avg_latency_ms": {
+                        "description": "Mean request latency in milliseconds, `0` when there were no requests",
+                        "type": "integer",
+                        "example": 812
+                    },
+                    "models": {
+                        "description": "Usage in this bucket per model, ordered by model code",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AIRouter.V1.Usage.UsageStatsModelResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "AIRouter.V1.Usage.UsageStatsModelResource": {
+                "properties": {
+                    "model": {
+                        "description": "Model code",
+                        "type": "string",
+                        "example": "gpt-5"
+                    },
+                    "name": {
+                        "description": "Model name from the catalog, `null` when the model is no longer in it",
+                        "type": "string",
+                        "example": "GPT-5",
+                        "nullable": true
+                    },
+                    "requests": {
+                        "type": "integer",
+                        "example": 128
+                    },
+                    "errors": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "input_tokens": {
+                        "type": "integer",
+                        "example": 12500
+                    },
+                    "output_tokens": {
+                        "type": "integer",
+                        "example": 4300
+                    },
+                    "cache_read_tokens": {
+                        "type": "integer",
+                        "example": 700
+                    },
+                    "cache_write_tokens": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "charged_cost": {
+                        "description": "Credits charged (1 credit = $0.01), 8 decimal places",
+                        "type": "string",
+                        "example": "12.34567800"
+                    },
+                    "cache_optimization": {
+                        "description": "Credits saved by prompt caching (1 credit = $0.01), 8 decimal places, informational only",
+                        "type": "string",
+                        "example": "3.21000000"
+                    },
+                    "avg_latency_ms": {
+                        "description": "Mean request latency in milliseconds, `0` when there were no requests",
+                        "type": "integer",
+                        "example": 812
+                    }
+                },
+                "type": "object"
+            },
+            "AIRouter.V1.Usage.UsageStatsResource": {
+                "properties": {
+                    "since": {
+                        "description": "Start of the period",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-30T10:00:00Z"
+                    },
+                    "until": {
+                        "description": "End of the period, when the stats were generated",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-01T10:00:00Z"
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/AIRouter.V1.Usage.UsageMetricsResource"
+                    },
+                    "stats": {
+                        "description": "Buckets sized by `period`, oldest first. Buckets without traffic are omitted",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AIRouter.V1.Usage.UsageStatsBucketResource"
+                        }
                     }
                 },
                 "type": "object"
@@ -42493,6 +43035,23 @@
                     "example": 42
                 }
             },
+            "ai_router_usage_period": {
+                "name": "period",
+                "in": "query",
+                "description": "Trailing time range ending now: `1h` or `24h` (hourly buckets), `7d` or `30d` (daily buckets)",
+                "required": false,
+                "schema": {
+                    "type": "string",
+                    "default": "24h",
+                    "enum": [
+                        "1h",
+                        "24h",
+                        "7d",
+                        "30d"
+                    ],
+                    "example": "7d"
+                }
+            },
             "agency_cron_job_uuid_path": {
                 "name": "uuid",
                 "in": "path",
@@ -44186,6 +44745,24 @@
             "x-parent": "AI Router"
         },
         {
+            "name": "AI Router: Usage",
+            "description": "Track AI Router requests, errors, token counts, latency and\ncredits spent, for the whole account or a single API key,\nbroken down per model.",
+            "x-displayName": "Usage",
+            "x-parent": "AI Router"
+        },
+        {
+            "name": "AI Router: Models",
+            "description": "Browse the models available through the AI Router, with their\ncontext size, supported endpoints and parameters, and per-token\nprices in credits.",
+            "x-displayName": "Models",
+            "x-parent": "AI Router"
+        },
+        {
+            "name": "AI Router: Budget",
+            "description": "View and set account-wide daily and monthly spend caps that apply\nto all AI Router API keys together. Amounts are in credits\n(1 credit = $0.01).",
+            "x-displayName": "Budget",
+            "x-parent": "AI Router"
+        },
+        {
             "name": "Billing"
         },
         {
@@ -44902,7 +45479,10 @@
         {
             "name": "AI Router",
             "tags": [
-                "AI Router: API keys"
+                "AI Router: API keys",
+                "AI Router: Usage",
+                "AI Router: Models",
+                "AI Router: Budget"
             ]
         },
         {
