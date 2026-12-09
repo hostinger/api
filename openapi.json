@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.21.2",
+        "version": "6.22.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -9080,6 +9080,62 @@
                 }
             }
         },
+        "/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments": {
+            "get": {
+                "tags": [
+                    "Hosting: Git"
+                ],
+                "summary": "List Git auto-deployments",
+                "description": "Lists the Git auto-deployments of the website, newest first. Saving the auto-deployment\nsettings with `is_enabled` true starts one, and so does every push to the configured branch.\nA deployment is listed once it starts, which can take a few minutes.\n\n`state` is `deploying`, then `completed` or `failed` with `error_message`;\n`Get Git auto-deployment logs` returns its log. Match a push by `details.commit.hash`. A\ndeployment started by saving the settings has no commit: match it by `created_at`.\n\nNode.js websites, including headless ones with build settings, and Website Builder websites\nget no auto-deployments. On Node.js a push starts a build instead: see `List NodeJS builds`.",
+                "operationId": "hosting_listGitAutoDeploymentsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    },
+                    {
+                        "$ref": "#/components/parameters/domain"
+                    },
+                    {
+                        "$ref": "#/components/parameters/page"
+                    },
+                    {
+                        "$ref": "#/components/parameters/per_page"
+                    },
+                    {
+                        "$ref": "#/components/parameters/git_auto_deployment_states"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Hosting.V1.Git.GitAutoDeploymentCollection"
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/settings": {
             "get": {
                 "tags": [
@@ -9120,7 +9176,7 @@
                     "Hosting: Git"
                 ],
                 "summary": "Update Git auto-deployment settings",
-                "description": "Creates or replaces the Git auto-deployment settings of the website: repository, branch, the\ndirectory under the document root to deploy into, and `is_enabled`. Send the full set;\n`is_enabled` defaults to true and `directory` to the document root. `installation_uuid` must\nbe an installation from `List Git installations` that belongs to the same customer as the\nwebsite.\n\nFor PHP and static websites, saving with `is_enabled` true deploys the branch right away and\nevery later push to that branch deploys again. For Node.js and Website Builder websites saving\ndoes not clone anything. On a Node.js website start the first deploy with\n`Start Node.js build` using `source_type` `git`; pushes then trigger new builds with the build\nsettings stored for the website.",
+                "description": "Creates or replaces the Git auto-deployment settings of the website: repository, branch, the\ndirectory under the document root to deploy into, and `is_enabled`. Send the full set;\n`is_enabled` defaults to true and `directory` to the document root. `installation_uuid` must\nbe an installation from `List Git installations` that belongs to the same customer as the\nwebsite.\n\nFor PHP and static websites, saving with `is_enabled` true deploys the branch right away and\nevery later push to that branch deploys again. Follow each deployment with\n`List Git auto-deployments`. For Node.js and Website Builder websites saving does not clone\nanything. On a Node.js website start the first deploy with\n`Start Node.js build` using `source_type` `git`; pushes then trigger new builds with the build\nsettings stored for the website.",
                 "operationId": "hosting_updateGitAutoDeploymentSettingsV1",
                 "parameters": [
                     {
@@ -9187,6 +9243,51 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/{uuid}/logs": {
+            "get": {
+                "tags": [
+                    "Hosting: Git"
+                ],
+                "summary": "Get Git auto-deployment logs",
+                "description": "Returns the log of a Git auto-deployment from `List Git auto-deployments`. Read it when a\ndeployment failed to see which step broke. `logs` is null when no log is available for the\ndeployment.\n\nReturns 404 when the deployment does not belong to the website. Limited to 30 calls per minute\n(429 above that). To wait for a deployment, poll\n`List Git auto-deployments` and read the log once `state` is `failed`.",
+                "operationId": "hosting_getGitAutoDeploymentLogsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    },
+                    {
+                        "$ref": "#/components/parameters/domain"
+                    },
+                    {
+                        "$ref": "#/components/parameters/git_auto_deployment_uuid_path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hosting.V1.Git.GitAutoDeploymentLogsResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -35717,6 +35818,135 @@
                 },
                 "type": "object"
             },
+            "Hosting.V1.Git.GitAutoDeploymentCollection": {
+                "description": "Array of [`Hosting.V1.Git.GitAutoDeploymentResource`](#model/hostingv1gitgitautodeploymentresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Hosting.V1.Git.GitAutoDeploymentResource"
+                }
+            },
+            "Hosting.V1.Git.GitAutoDeploymentDetailsResource": {
+                "required": [
+                    "owner",
+                    "repository",
+                    "branch",
+                    "installation_uuid",
+                    "commit",
+                    "directory"
+                ],
+                "properties": {
+                    "owner": {
+                        "description": "Repository owner login",
+                        "type": "string",
+                        "example": "octocat"
+                    },
+                    "repository": {
+                        "description": "Repository name",
+                        "type": "string",
+                        "example": "my-site"
+                    },
+                    "branch": {
+                        "description": "Deployed branch",
+                        "type": "string",
+                        "example": "main"
+                    },
+                    "installation_uuid": {
+                        "description": "Git installation the repository was accessed through",
+                        "type": "string",
+                        "example": "018f5e2a-1234-7890-abcd-1234567890ab"
+                    },
+                    "commit": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Hosting.V1.Git.GitCommitResource"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Pushed commit that triggered the deployment; null when saving the auto-deployment settings started it"
+                    },
+                    "directory": {
+                        "description": "Directory under the document root the repository was deployed into; empty for the document root itself",
+                        "type": "string",
+                        "example": "wp-content/themes/my-theme"
+                    }
+                },
+                "type": "object"
+            },
+            "Hosting.V1.Git.GitAutoDeploymentLogsResource": {
+                "required": [
+                    "logs",
+                    "lines"
+                ],
+                "properties": {
+                    "logs": {
+                        "description": "Deployment log so far; null when no log is available",
+                        "type": "string",
+                        "example": "[2026-12-09 12:00:01] === Deployment started ===\n[2026-12-09 12:00:01] ==> Cloning repository",
+                        "nullable": true
+                    },
+                    "lines": {
+                        "description": "Number of lines in `logs`",
+                        "type": "integer",
+                        "example": 2
+                    }
+                },
+                "type": "object"
+            },
+            "Hosting.V1.Git.GitAutoDeploymentResource": {
+                "required": [
+                    "uuid",
+                    "state",
+                    "details",
+                    "error_message",
+                    "created_at",
+                    "updated_at"
+                ],
+                "properties": {
+                    "uuid": {
+                        "description": "Auto-deployment UUID, used to read its logs",
+                        "type": "string",
+                        "example": "019da87a-290a-711e-8c46-522c2c20dd4e"
+                    },
+                    "state": {
+                        "description": "`deploying` while the deployment runs, then `completed` or `failed`",
+                        "type": "string",
+                        "enum": [
+                            "deploying",
+                            "completed",
+                            "failed"
+                        ],
+                        "example": "completed"
+                    },
+                    "details": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Hosting.V1.Git.GitAutoDeploymentDetailsResource"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Repository, branch, commit and directory of the deployment"
+                    },
+                    "error_message": {
+                        "description": "Why the deployment failed; null unless `state` is `failed`",
+                        "type": "string",
+                        "example": "install: Your lock file does not contain a compatible set of packages.",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "description": "When the deployment started",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-09T12:00:00Z"
+                    },
+                    "updated_at": {
+                        "description": "When the deployment state last changed",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-09T12:01:30Z"
+                    }
+                },
+                "type": "object"
+            },
             "Hosting.V1.Git.GitAutoDeploymentSettingsResource": {
                 "description": "Every field is null when the website has no Git auto-deployment configured.",
                 "required": [
@@ -44631,6 +44861,41 @@
                     "type": "string",
                     "format": "uuid",
                     "example": "9d4f8a1e-2b3c-4d5e-8f6a-7b8c9d0e1f2a"
+                }
+            },
+            "git_auto_deployment_states": {
+                "name": "states",
+                "in": "query",
+                "description": "Only deployments in these states. Accepts a comma-separated list.",
+                "required": false,
+                "style": "form",
+                "explode": false,
+                "schema": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum": [
+                            "deploying",
+                            "completed",
+                            "failed"
+                        ]
+                    },
+                    "example": [
+                        "deploying",
+                        "failed"
+                    ],
+                    "nullable": true
+                }
+            },
+            "git_auto_deployment_uuid_path": {
+                "name": "uuid",
+                "in": "path",
+                "description": "Auto-deployment UUID from `List Git auto-deployments`",
+                "required": true,
+                "schema": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "019da87a-290a-711e-8c46-522c2c20dd4e"
                 }
             },
             "status": {
