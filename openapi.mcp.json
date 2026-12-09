@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.12.2",
+        "version": "6.13.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -12972,6 +12972,84 @@
                 "x-scalar-stability": "experimental"
             }
         },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "Get application settings",
+                "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
+                "operationId": "managed-apps_getApplicationSettingsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_project_name"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationSettingsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            },
+            "delete": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "Delete application",
+                "description": "Remove an installed app from its virtual machine with its containers, data volumes and project files,\nthe .env included. The data cannot be restored.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`;\nthe app is then gone from the installed apps.",
+                "operationId": "managed-apps_deleteApplicationV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_project_name"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
         "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications": {
             "get": {
                 "tags": [
@@ -13049,14 +13127,14 @@
                 "x-scalar-stability": "experimental"
             }
         },
-        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}": {
-            "get": {
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/deploy": {
+            "post": {
                 "tags": [
                     "Managed Apps: Applications"
                 ],
-                "summary": "Get application settings",
-                "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
-                "operationId": "managed-apps_getApplicationSettingsV1",
+                "summary": "Save application settings",
+                "description": "Save an installed app's docker-compose.yaml, .env or both, and redeploy the app with them.\nRead both with Get application settings first and send each file whole, `__REDACTED__` values unchanged.\nThe virtual machine must be running.\n\nAll containers are recreated, so the app is down for a few seconds; data volumes keep their data.\nFollow the returned action ID until it reaches `success` or `error`: on `error` the files are\nsaved but the deploy failed, and the app's logs say why.",
+                "operationId": "managed-apps_saveApplicationSettingsV1",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
@@ -13065,16 +13143,29 @@
                         "$ref": "#/components/parameters/managed_apps_project_name"
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedApps.V1.Application.SaveSettingsRequest"
+                            }
+                        }
+                    }
+                },
                 "responses": {
-                    "200": {
-                        "description": "Success response",
+                    "202": {
+                        "description": "Accepted response",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationSettingsResource"
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -13137,6 +13228,46 @@
                 "summary": "Stop application",
                 "description": "Stop an installed app's containers on its virtual machine. Files, the .env and data volumes are kept,\nand a stopped app stays stopped when the virtual machine restarts.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`.",
                 "operationId": "managed-apps_stopApplicationV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_project_name"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/update": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "Update application",
+                "description": "Pull the latest images of an installed app and recreate its containers. Settings are not changed,\nand services pinned to an image tag keep that tag.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_updateApplicationV1",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
@@ -24329,6 +24460,24 @@
                         "description": "Relative path to the archive file from website root directory",
                         "type": "string",
                         "example": "uploads/archive.zip"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Application.SaveSettingsRequest": {
+                "description": "Send `content`, `environment` or both. A field left out keeps the file that is on the virtual machine.",
+                "properties": {
+                    "content": {
+                        "description": "The whole docker-compose.yaml. It must parse as YAML, and the first published port must give its container port as a number (`\"8080:3000\"`); that service gets public port 80",
+                        "type": "string",
+                        "maxLength": 32768,
+                        "example": "services:\n  openclaw:\n    image: ghcr.io/hostinger/hvps-openclaw-microvm:latest\n    ports:\n      - \"18080\"\n    env_file:\n      - .env\n"
+                    },
+                    "environment": {
+                        "description": "The whole .env, one KEY=value per line, written as sent: keys left out are removed. A value of exactly `__REDACTED__` keeps the current value of that key",
+                        "type": "string",
+                        "maxLength": 8192,
+                        "example": "TZ=UTC\nOPENCLAW_GATEWAY_TOKEN=__REDACTED__"
                     }
                 },
                 "type": "object"
@@ -43692,7 +43841,7 @@
         },
         {
             "name": "Managed Apps: Applications",
-            "description": "View, start, stop and restart the apps installed on a Managed apps\nvirtual machine, and read each app's docker-compose.yaml and .env.",
+            "description": "View, start, stop, restart, update and remove the apps installed on a\nManaged apps virtual machine, and read and save each app's\ndocker-compose.yaml and .env.",
             "x-displayName": "Applications",
             "x-parent": "Managed Apps"
         },
