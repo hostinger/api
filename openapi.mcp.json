@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.14.0",
+        "version": "6.15.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -13595,6 +13595,106 @@
                 "x-scalar-stability": "experimental"
             }
         },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/recreate": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Virtual machines"
+                ],
+                "summary": "Change virtual machine application",
+                "description": "Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the\ncatalog app and the app is deployed. The IP addresses and the domain stay; every file, app and the\nsnapshot on the virtual machine are removed and cannot be restored. Also works for the app it already runs.\n\nReturns the recreate action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
+                "operationId": "managed-apps_changeVirtualMachineApplicationV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.RecreateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/setup": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Virtual machines"
+                ],
+                "summary": "Setup virtual machine",
+                "description": "Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center with a catalog app.\nThe virtual machine is created first and the app is deployed once it is running; settings the catalog\ngenerates are filled in, and the time zone comes from the data center.\n\nReturns the create action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
+                "operationId": "managed-apps_setupVirtualMachineV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.SetupRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
         "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}": {
             "get": {
                 "tags": [
@@ -24576,6 +24676,52 @@
                             "6months"
                         ],
                         "example": "daily"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.VirtualMachine.RecreateRequest": {
+                "required": [
+                    "catalog_application_id"
+                ],
+                "properties": {
+                    "catalog_application_id": {
+                        "description": "Catalog app to deploy on the recreated virtual machine; may be the app it already runs",
+                        "type": "integer",
+                        "example": 6
+                    },
+                    "environment": {
+                        "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+                        "type": "string",
+                        "maxLength": 8192,
+                        "example": "OPENCLAW_GATEWAY_TOKEN=4f9c2e",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.VirtualMachine.SetupRequest": {
+                "required": [
+                    "data_center_id",
+                    "catalog_application_id"
+                ],
+                "properties": {
+                    "data_center_id": {
+                        "description": "Data center to create the virtual machine in",
+                        "type": "integer",
+                        "example": 11
+                    },
+                    "catalog_application_id": {
+                        "description": "Catalog app to deploy once the virtual machine is running",
+                        "type": "integer",
+                        "example": 6
+                    },
+                    "environment": {
+                        "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a `__REDACTED__` value, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+                        "type": "string",
+                        "maxLength": 8192,
+                        "example": "OPENCLAW_GATEWAY_TOKEN=4f9c2e",
+                        "nullable": true
                     }
                 },
                 "type": "object"
