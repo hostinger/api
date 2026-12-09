@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.13.0",
+        "version": "6.14.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -13296,6 +13296,46 @@
                 "x-scalar-stability": "experimental"
             }
         },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/containers": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "Get application containers",
+                "description": "Read the state of every container of an installed app, such as `redis` restarting or the app `unhealthy`.\nThe main service decides whether the app is ready; other services never fail an app action.\nThe virtual machine must be running.\n\nUse this endpoint to find which service keeps an app from working.",
+                "operationId": "managed-apps_getApplicationContainersV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_project_name"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Application.ContainerCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
         "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}": {
             "get": {
                 "tags": [
@@ -13394,6 +13434,46 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/logs": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "Get application logs",
+                "description": "Read the last 300 log lines of every container of an installed app, grouped by container and oldest first.\nWhen the logs are too large, a container keeps only its most recent lines behind a truncation notice;\nwhen Docker could not read them, an `[error]` item says why.\nThe virtual machine must be running.\n\nUse this endpoint to find out why an app does not start or misbehaves.",
+                "operationId": "managed-apps_getApplicationLogsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_project_name"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Application.LogCollection"
                                 }
                             }
                         }
@@ -37521,6 +37601,81 @@
                         "description": "Current .env of the app; secret values come back as `__REDACTED__`",
                         "type": "string",
                         "example": "PORT=8080\nOPENCLAW_GATEWAY_TOKEN=__REDACTED__"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Application.ContainerCollection": {
+                "description": "Array of [`ManagedApps.V1.Application.ContainerResource`](#model/managedappsv1applicationcontainerresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Application.ContainerResource"
+                }
+            },
+            "ManagedApps.V1.Application.ContainerResource": {
+                "properties": {
+                    "service": {
+                        "description": "Docker Compose service the container runs",
+                        "type": "string",
+                        "example": "redis"
+                    },
+                    "state": {
+                        "description": "Docker container state, such as `running`, `restarting`, `exited` or `created`",
+                        "type": "string",
+                        "example": "restarting"
+                    },
+                    "health": {
+                        "description": "Docker health check result, such as `starting`, `healthy` or `unhealthy`; null when the service has no health check",
+                        "type": "string",
+                        "example": "healthy",
+                        "nullable": true
+                    },
+                    "is_main": {
+                        "description": "Whether this is the app's main service, the one that decides whether the app is ready",
+                        "type": "boolean",
+                        "example": false
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Application.LogCollection": {
+                "description": "Array of [`ManagedApps.V1.Application.LogResource`](#model/managedappsv1applicationlogresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Application.LogResource"
+                }
+            },
+            "ManagedApps.V1.Application.LogEntryCollection": {
+                "description": "Array of [`ManagedApps.V1.Application.LogEntryResource`](#model/managedappsv1applicationlogentryresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Application.LogEntryResource"
+                }
+            },
+            "ManagedApps.V1.Application.LogEntryResource": {
+                "properties": {
+                    "timestamp": {
+                        "description": "When the container printed the line; empty for notes such as a truncation notice",
+                        "type": "string",
+                        "example": "2026-11-23T10:15:42.123456789Z"
+                    },
+                    "line": {
+                        "description": "Log line without colour codes",
+                        "type": "string",
+                        "example": "[gateway] listening on ws://0.0.0.0:18789"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Application.LogResource": {
+                "properties": {
+                    "service": {
+                        "description": "Container that printed the lines, as Docker Compose names it (service and replica number), or `[error]` when the logs could not be read",
+                        "type": "string",
+                        "example": "openclaw-1"
+                    },
+                    "entries": {
+                        "$ref": "#/components/schemas/ManagedApps.V1.Application.LogEntryCollection"
                     }
                 },
                 "type": "object"
