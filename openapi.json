@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.15.0",
+        "version": "6.17.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -13414,6 +13414,59 @@
                 "x-scalar-stability": "experimental"
             }
         },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}/deploy": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "Deploy application",
+                "description": "Deploy a catalog app on a Managed apps virtual machine that has no app,\nor redeploy the installed app with a new .env.\nA virtual machine runs one app, so do not deploy a different app next to the installed one:\nto switch apps, change the virtual machine's app instead.\nA redeploy keeps the docker-compose.yaml on the virtual machine. Settings the catalog generates\nget a new value when left out, so send the full current .env on a redeploy. A `__REDACTED__` value\nkeeps the current one on a redeploy and is refused on a new install.\n\nFollow the returned action ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_deployApplicationV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_catalog_application_id"
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedApps.V1.Application.DeployRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
         "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications": {
             "get": {
                 "tags": [
@@ -13517,6 +13570,62 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/actions/{applicationAction}": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Applications"
+                ],
+                "summary": "Run application action",
+                "description": "Run one action inside an installed app and get the app's answer, within about 45 seconds.\n\n- OpenClaw: `gateway.status`, `gateway.restart`, `channels.{telegram|whatsapp}.status`,\n  `channels.{telegram|whatsapp}.settings.get`, `channels.{telegram|whatsapp}.settings.update`,\n  `channels.{telegram|whatsapp}.disconnect`, `channels.telegram.pairing.list`,\n  `channels.telegram.pairing.approve` (`params.code`) and `channels.whatsapp.pairing.{start|poll|cancel}`.\n- Hermes: `gateway.status` and `channels.telegram.{status|settings.get|settings.update|disconnect}`.\n- OpenClaw and Hermes: `models.auth.openai.{start|status|cancel|logout}`, the ChatGPT sign-in.\n- n8n: `gateway.status` and `owner.reset` (`params.email`, `params.password`: the owner's new sign-in;\n  the app is redeployed with it).\n- Paperclip: `gateway.status`.\n\n`gateway.status` answers `offline` instead of an error when the virtual machine or the app is not running;\nother actions need a running virtual machine. A change waits up to 5 seconds for another change to the\nsame app to finish.",
+                "operationId": "managed-apps_runApplicationActionV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_project_name"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_application_action"
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedApps.V1.Application.RunActionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Application.ActionResultResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -16004,7 +16113,7 @@
                     "Reach: Forms"
                 ],
                 "summary": "List forms",
-                "description": "Get a paginated list of the signup forms in a profile.\n\nEach form carries a reference to the template that renders it. Get the form details for a\ndirectly usable template URL and for the tags the form puts on the contacts it captures.",
+                "description": "Get a paginated list of the signup forms in a profile.\n\nEach form carries a reference to the template that renders it. Get the form details for a\ndirectly usable template URL and for the tags the form puts on the contacts it captures.\n\nInline forms are listed by default. Set `type` to `popup` to list popups instead, with each\npopup's `variant` and the `websites` it shows on.",
                 "operationId": "reach_listFormsV1",
                 "parameters": [
                     {
@@ -16027,6 +16136,20 @@
                                 "active",
                                 "paused",
                                 "draft"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Return only forms of this type. Defaults to `form`.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "form",
+                            "enum": [
+                                "form",
+                                "popup"
                             ]
                         }
                     }
@@ -25476,6 +25599,31 @@
                         "description": "Relative path to the archive file from website root directory",
                         "type": "string",
                         "example": "uploads/archive.zip"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Application.DeployRequest": {
+                "properties": {
+                    "environment": {
+                        "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD set the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+                        "type": "string",
+                        "maxLength": 8192,
+                        "example": "OPENCLAW_GATEWAY_TOKEN=4f9c2e",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Application.RunActionRequest": {
+                "properties": {
+                    "params": {
+                        "description": "Action parameters, such as `code` for `channels.telegram.pairing.approve`; checked per action, unknown keys are dropped",
+                        "type": "object",
+                        "example": {
+                            "code": "AB12CD34"
+                        },
+                        "additionalProperties": true
                     }
                 },
                 "type": "object"
@@ -37691,6 +37839,16 @@
                 },
                 "type": "object"
             },
+            "ManagedApps.V1.Application.ActionResultResource": {
+                "description": "What the app answered; the keys depend on the action and keep the app's own camelCase names.\nFor example `gateway.status`: `{status, version, imageVersion}`; `channels.telegram.status`: `{enabled,\nconfigured, running, connected, botUsername, ...}`; `channels.telegram.pairing.list`: `{requests: [{code, id,\ncreatedAt}]}`; `channels.telegram.pairing.approve`: `{ok, code}`; `channels.<channel>.settings.get`:\nthe channel's settings with the bot token redacted, `{}` when the channel is not set up; `owner.reset`:\n`{reset}`.",
+                "type": "object",
+                "example": {
+                    "status": "online",
+                    "version": "2026.11.2",
+                    "imageVersion": "2026.11.2"
+                },
+                "additionalProperties": true
+            },
             "ManagedApps.V1.Application.ApplicationCollection": {
                 "description": "Array of [`ManagedApps.V1.Application.ApplicationResource`](#model/managedappsv1applicationapplicationresource)",
                 "type": "array",
@@ -39696,7 +39854,8 @@
                     "type": {
                         "type": "string",
                         "enum": [
-                            "form"
+                            "form",
+                            "popup"
                         ],
                         "example": "form"
                     },
@@ -39747,9 +39906,29 @@
                     "type": {
                         "type": "string",
                         "enum": [
-                            "form"
+                            "form",
+                            "popup"
                         ],
                         "example": "form"
+                    },
+                    "variant": {
+                        "description": "The popup's type, or null for an inline form. Only the forms list reports it: creating, updating and duplicating a form always return null here, even for a popup.",
+                        "type": "string",
+                        "enum": [
+                            "classic",
+                            "wheel",
+                            "scratch"
+                        ],
+                        "example": "wheel",
+                        "nullable": true
+                    },
+                    "websites": {
+                        "description": "Domains the popup is limited to. Empty when it shows on every connected website, and for an inline form. Only the forms list reports it: creating, updating and duplicating a form always return an empty list here, even for a popup.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "shop.example.com"
+                        }
                     },
                     "template": {
                         "$ref": "#/components/schemas/Reach.V1.Forms.FormTemplateResource"
@@ -43922,6 +44101,17 @@
                 "schema": {
                     "type": "integer",
                     "example": 1831
+                }
+            },
+            "managed_apps_application_action": {
+                "name": "applicationAction",
+                "in": "path",
+                "description": "Name of the app action, such as `gateway.status` or `channels.telegram.pairing.approve`",
+                "required": true,
+                "schema": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z.]*$",
+                    "example": "gateway.status"
                 }
             },
             "managed_apps_catalog_application_id": {
