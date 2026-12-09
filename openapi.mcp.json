@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.20.0",
+        "version": "6.21.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -14155,6 +14155,93 @@
                 "x-scalar-stability": "experimental"
             }
         },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/restart": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Virtual machines"
+                ],
+                "summary": "Reboot virtual machine",
+                "description": "Restart a Managed apps virtual machine. This is a hard restart: the apps on it are not shut down first,\nso work they have not saved is lost. A stopped virtual machine is started.\n\nReturns the restart action. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_rebootVirtualMachineV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/root-password": {
+            "put": {
+                "tags": [
+                    "Managed Apps: Virtual machines"
+                ],
+                "summary": "Set virtual machine root password",
+                "description": "Set the password of the `root` user on a Managed apps virtual machine. The virtual machine must be running.\nA password that does not meet the rules, or that appears in known data leaks, is refused before anything\nchanges.\n\nReturns the action that sets the password. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_setVirtualMachineRootPasswordV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.RootPasswordUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
         "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/setup": {
             "post": {
                 "tags": [
@@ -14191,6 +14278,43 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/start": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Virtual machines"
+                ],
+                "summary": "Power on virtual machine",
+                "description": "Start a stopped Managed apps virtual machine. Its apps start with it.\n\nReturns the start action. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_powerOnVirtualMachineV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -25375,6 +25499,22 @@
                         "maxLength": 8192,
                         "example": "OPENCLAW_GATEWAY_TOKEN=4f9c2e",
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.VirtualMachine.RootPasswordUpdateRequest": {
+                "required": [
+                    "password"
+                ],
+                "properties": {
+                    "password": {
+                        "description": "Root password for the virtual machine.\n12 to 50 latin letters, numbers and symbols, with an uppercase letter, a lowercase letter, a number and\nat least one of -().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected.",
+                        "type": "string",
+                        "format": "password",
+                        "maxLength": 50,
+                        "minLength": 12,
+                        "example": "oMeNRustosIO7#"
                     }
                 },
                 "type": "object"
