@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.25.3",
+        "version": "7.0.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -14668,9 +14668,9 @@
                 "tags": [
                     "Managed Apps: Firewalls"
                 ],
-                "summary": "Disable firewall",
-                "description": "Disable a firewall of a Managed apps virtual machine, keeping its rules. With every firewall disabled, all\ninbound traffic is allowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
-                "operationId": "managed-apps_disableFirewallV1",
+                "summary": "Deactivate firewall on virtual machine",
+                "description": "Deactivate a firewall of a Managed apps virtual machine, keeping its rules. With every firewall deactivated, all\ninbound traffic is allowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_deactivateFirewallOnVirtualMachineV1",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
@@ -14708,9 +14708,9 @@
                 "tags": [
                     "Managed Apps: Firewalls"
                 ],
-                "summary": "Enable firewall",
-                "description": "Enable a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no\nrule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web\naddress. The virtual machine must be running or stopped.\n\nReturns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.",
-                "operationId": "managed-apps_enableFirewallV1",
+                "summary": "Activate firewall on virtual machine",
+                "description": "Activate a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no\nrule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web\naddress. The virtual machine must be running or stopped.\n\nReturns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_activateFirewallOnVirtualMachineV1",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
@@ -15406,9 +15406,9 @@
                 "tags": [
                     "Managed Apps: Virtual machines"
                 ],
-                "summary": "Change virtual machine application",
+                "summary": "Recreate virtual machine with application",
                 "description": "Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the\ncatalog app and the app is deployed. The IP addresses and the domain stay; every file, app and the\nsnapshot on the virtual machine are removed and cannot be restored. Also works for the app it already runs.\n\nReturns the recreate action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
-                "operationId": "managed-apps_changeVirtualMachineApplicationV1",
+                "operationId": "managed-apps_recreateVirtualMachineWithApplicationV1",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
@@ -15456,9 +15456,9 @@
                 "tags": [
                     "Managed Apps: Virtual machines"
                 ],
-                "summary": "Reboot virtual machine",
+                "summary": "Restart virtual machine without shutdown",
                 "description": "Restart a Managed apps virtual machine. This is a hard restart: the apps on it are not shut down first,\nso work they have not saved is lost. A stopped virtual machine is started.\n\nReturns the restart action. Follow it with its ID until it reaches `success` or `error`.",
-                "operationId": "managed-apps_rebootVirtualMachineV1",
+                "operationId": "managed-apps_restartVirtualMachineWithoutShutdownV1",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
@@ -48001,7 +48001,7 @@
         },
         {
             "name": "Managed Apps: Virtual machines",
-            "description": "View, set up, power on and reboot the virtual machines that run\nyour Managed apps, read their usage metrics, set their root password\nand change the app they run. Each virtual machine runs one app,\nsuch as OpenClaw, Hermes, n8n or Paperclip, as a Docker Compose\nproject, and answers on its own domain and IP addresses.",
+            "description": "View, set up, power on and restart the virtual machines that run\nyour Managed apps, read their usage metrics, set their root password\nand recreate them to change the app they run. Each virtual machine runs one app,\nsuch as OpenClaw, Hermes, n8n or Paperclip, as a Docker Compose\nproject, and answers on its own domain and IP addresses.",
             "x-displayName": "Virtual machines",
             "x-parent": "Managed Apps"
         },
@@ -48037,7 +48037,7 @@
         },
         {
             "name": "Managed Apps: Firewalls",
-            "description": "Control which inbound traffic reaches a Managed apps virtual\nmachine: create its firewall, add, edit and remove allow rules,\nand enable, disable, sync or remove the firewall.",
+            "description": "Control which inbound traffic reaches a Managed apps virtual\nmachine: create its firewall, add, edit and remove allow rules,\nand activate, deactivate, sync or remove the firewall.",
             "x-displayName": "Firewalls",
             "x-parent": "Managed Apps"
         },
