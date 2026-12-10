@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.25.2",
+        "version": "6.25.3",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -7073,6 +7073,54 @@
                 }
             }
         },
+        "/api/horizons/v1/websites/{websiteId}/backups": {
+            "get": {
+                "tags": [
+                    "Horizons: Websites"
+                ],
+                "summary": "List website backups",
+                "description": "List the daily backups of a published Hostinger AI Builder website, newest first.\\n\nUse this tool when the user asks to download an earlier version of their website's project, such as\nyesterday's. Pass the chosen backup's `id` as `backup_id`, with `version` `live`, to the\n`Start website download` tool.\\n\nOnly the website owner can list them. An error message carries a code, as in `[Horizons:backup_busy] ...`:\n`live_download_unavailable` means the website was never published or uses Supabase, so it has no backups to\ndownload; `backup_busy` means retry in a few minutes.",
+                "operationId": "horizons_listWebsiteBackupsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/website_id_path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteBackupCollection"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/horizons/v1/websites/{websiteId}/publish": {
             "post": {
                 "tags": [
@@ -7152,6 +7200,48 @@
                 }
             }
         },
+        "/api/horizons/v1/websites/{websiteId}/downloads/current": {
+            "get": {
+                "tags": [
+                    "Horizons: Websites"
+                ],
+                "summary": "Get website download",
+                "description": "Get the latest project download of a Hostinger AI Builder website started in the last 7 days, whether with the\n`Start website download` tool or from the Hostinger AI Builder editor. `download` is null when there is none.\nCheck its `version` and `backup_id` before giving its link to the user.\\n\nPoll it every 30 seconds or so while `status` is `preparing`.\nWhen `status` is `ready`, give the user the `url` and tell them it needs no login, holds the website's code,\nsecrets and data, and stops working at `expires_at`. Never post the link anywhere public or share it with\nanyone but the user. A coding agent may also download the archive itself to run the project locally.\nWhen `status` is `failed`, tell the user; with `error_code` `backup_busy`, starting the download again in a\nfew minutes may work.\\n\n`next_live_download_at` says when a new Live download can be started, or is null when it can start now.",
+                "operationId": "horizons_getWebsiteDownloadV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/website_id_path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Horizons.V1.Websites.CurrentWebsiteDownloadResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/horizons/v1/websites/{websiteId}/tasks/{taskId}": {
             "get": {
                 "tags": [
@@ -7181,6 +7271,64 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/horizons/v1/websites/{websiteId}/downloads": {
+            "post": {
+                "tags": [
+                    "Horizons: Websites"
+                ],
+                "summary": "Start website download",
+                "description": "Start preparing a download of a Hostinger AI Builder website's project: its source code, its `.env` secrets\nand its database data, in one `.tar.gz` archive.\\n\nUse this tool when the user asks to download or export their website's code or project, or to run it locally.\\n\nSet `version` to `live` for the published website, or to `test` for the preview in Hostinger AI Builder.\nDownloading `test` stops the preview for a few minutes while it is backed up: tell the user.\nTo download one of the website's daily backups instead, set `version` to `live` and `backup_id` to an `id`\nfrom the `List website backups` tool.\\n\nBefore starting one, check the `Get website download` tool: a `ready` download of the same version and backup\nwhose `expires_at` has not passed can be given to the user instead.\\n\nThis tool returns right away with `status` `preparing`. Poll the `Get website download` tool every 30 seconds\nor so until `status` is `ready` or `failed`.\\n\nOnly the website owner can download it. When the download cannot start, the error message carries a code, as\nin `[Horizons:backup_busy] ...`: `action_in_progress` means another download, build or publish of the website\nis running, so retry once it ends; `backup_busy` means retry in a few minutes; `live_download_unavailable`\nmeans the website was never published or uses Supabase, so it has no Live download;\n`project_download_snapshot_not_found` means the backup no longer exists, so list the backups again;\n`project_download_rate_limited` means a Live download of the website became ready in the last hour:\n`next_live_download_at` from the `Get website download` tool says when the next one can start, and daily\nbackups can still be downloaded.",
+                "operationId": "horizons_startWebsiteDownloadV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/website_id_path"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Horizons.V1.Websites.StartWebsiteDownloadRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteDownloadResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -25043,6 +25191,29 @@
                 },
                 "type": "object"
             },
+            "Horizons.V1.Websites.StartWebsiteDownloadRequest": {
+                "required": [
+                    "version"
+                ],
+                "properties": {
+                    "version": {
+                        "description": "Which version of the website to download: `live` for the published website, `test` for the\npreview in Hostinger AI Builder. Downloading `test` stops the preview while it is backed up.",
+                        "type": "string",
+                        "enum": [
+                            "test",
+                            "live"
+                        ],
+                        "example": "live"
+                    },
+                    "backup_id": {
+                        "description": "Download this Live daily backup instead of the website as it is now: an `id` from the\n`List website backups` tool. Only with `version` `live`.",
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$",
+                        "example": "4f8e1b2c3d4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c"
+                    }
+                },
+                "type": "object"
+            },
             "Hosting.V1.Cache.ToggleCacheRequest": {
                 "required": [
                     "enabled"
@@ -34696,6 +34867,31 @@
                 },
                 "type": "object"
             },
+            "Horizons.V1.Websites.CurrentWebsiteDownloadResource": {
+                "required": [
+                    "download",
+                    "next_live_download_at"
+                ],
+                "properties": {
+                    "download": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteDownloadResource"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "The latest download started in the last 7 days, or null when there is none"
+                    },
+                    "next_live_download_at": {
+                        "description": "When a new Live download of the website as it is now can be started, or null when it can be started\nnow. Downloads of a daily backup are not limited.",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-10T11:00:00Z",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "Horizons.V1.Websites.PublishedWebsiteResource": {
                 "required": [
                     "status",
@@ -34730,12 +34926,140 @@
                 },
                 "type": "object"
             },
+            "Horizons.V1.Websites.WebsiteBackupCollection": {
+                "description": "Array of [`Horizons.V1.Websites.WebsiteBackupResource`](#model/horizonsv1websiteswebsitebackupresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteBackupResource"
+                }
+            },
+            "Horizons.V1.Websites.WebsiteBackupResource": {
+                "required": [
+                    "id",
+                    "created_at",
+                    "size_bytes"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "The backup ID, a 64-character hex string, to pass as `backup_id` to the `Start website download` tool",
+                        "type": "string",
+                        "example": "4f8e1b2c3d4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c"
+                    },
+                    "created_at": {
+                        "description": "When the backup was taken",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-09T03:00:00Z"
+                    },
+                    "size_bytes": {
+                        "description": "Size of the backed up files in bytes, not of the downloaded archive, or null when unknown",
+                        "type": "integer",
+                        "example": 52428800,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "Horizons.V1.Websites.WebsiteCollection": {
                 "description": "Array of [`Horizons.V1.Websites.WebsiteResource`](#model/horizonsv1websiteswebsiteresource)",
                 "type": "array",
                 "items": {
                     "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteResource"
                 }
+            },
+            "Horizons.V1.Websites.WebsiteDownloadResource": {
+                "required": [
+                    "version",
+                    "status",
+                    "step",
+                    "started_at",
+                    "url",
+                    "size_bytes",
+                    "expires_at",
+                    "error_code",
+                    "backup_id",
+                    "backup_created_at"
+                ],
+                "properties": {
+                    "version": {
+                        "description": "`live` for the published website, `test` for the preview",
+                        "type": "string",
+                        "enum": [
+                            "test",
+                            "live"
+                        ],
+                        "example": "live"
+                    },
+                    "status": {
+                        "description": "`preparing` while the archive is being made, then `ready` with a `url`, or `failed` with an\n`error_code`",
+                        "type": "string",
+                        "enum": [
+                            "preparing",
+                            "ready",
+                            "failed"
+                        ],
+                        "example": "ready"
+                    },
+                    "step": {
+                        "description": "While `preparing`: `backing_up` the website, then `preparing_archive`. Null otherwise.",
+                        "type": "string",
+                        "enum": [
+                            "backing_up",
+                            "preparing_archive"
+                        ],
+                        "example": "backing_up",
+                        "nullable": true
+                    },
+                    "started_at": {
+                        "description": "When the download was started",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-10T10:00:00Z"
+                    },
+                    "url": {
+                        "description": "Link to the `.tar.gz` archive of the project, set once `ready`. It needs no login: anyone who has\nit can download the website's code, its `.env` secrets and its database data until `expires_at`.",
+                        "type": "string",
+                        "example": "https://example.com/downloads/123e4567-e89b-12d3-a456-426614174000.tar.gz",
+                        "nullable": true
+                    },
+                    "size_bytes": {
+                        "description": "Size of the archive in bytes, set once `ready`",
+                        "type": "integer",
+                        "example": 52428800,
+                        "nullable": true
+                    },
+                    "expires_at": {
+                        "description": "When the `url` stops working, set once `ready`",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-17T10:05:00Z",
+                        "nullable": true
+                    },
+                    "error_code": {
+                        "description": "Why the download `failed`, or null. `backup_busy`: the website was busy being backed up, and\nstarting the download again in a few minutes may work. `project_download_failed`: anything else.",
+                        "type": "string",
+                        "enum": [
+                            "backup_busy",
+                            "project_download_failed"
+                        ],
+                        "example": "backup_busy",
+                        "nullable": true
+                    },
+                    "backup_id": {
+                        "description": "The daily backup being downloaded, or null when the download took its own backup",
+                        "type": "string",
+                        "example": "4f8e1b2c3d4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c",
+                        "nullable": true
+                    },
+                    "backup_created_at": {
+                        "description": "When the backup being downloaded was taken, or null",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-09T03:00:00Z",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
             },
             "Horizons.V1.Websites.WebsiteResource": {
                 "required": [
