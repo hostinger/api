@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "7.0.0",
+        "version": "8.0.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -20038,55 +20038,6 @@
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     }
                 }
-            },
-            "post": {
-                "tags": [
-                    "VPS: Virtual machine"
-                ],
-                "summary": "Purchase new virtual machine",
-                "description": "Purchase and setup a new virtual machine.\n\nIf virtual machine setup fails for any reason, login to\n[hPanel](https://hpanel.hostinger.com/) and complete the setup manually.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the virtual machine\nwas not set up. Login to\n[hPanel](https://hpanel.hostinger.com/) and complete the setup manually.\n\nUse this endpoint to create new VPS instances.",
-                "operationId": "VPS_purchaseNewVirtualMachineV1",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VPS.V1.VirtualMachine.PurchaseRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Success response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Billing.V1.Order.VirtualMachineOrderResource"
-                                }
-                            }
-                        }
-                    },
-                    "202": {
-                        "description": "Payment is being processed, the order will complete asynchronously",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Billing.V1.Order.PaymentProcessingResource"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
-                    }
-                }
             }
         },
         "/api/vps/v1/virtual-machines/{virtualMachineId}/monarx": {
@@ -28125,37 +28076,6 @@
                 },
                 "type": "object"
             },
-            "VPS.V1.VirtualMachine.PurchaseRequest": {
-                "required": [
-                    "item_id",
-                    "setup"
-                ],
-                "properties": {
-                    "item_id": {
-                        "description": "Catalog price item ID",
-                        "type": "string",
-                        "example": "hostingercom-vps-kvm2-usd-1m"
-                    },
-                    "payment_method_id": {
-                        "description": "Payment method ID, default will be used if not provided",
-                        "type": "integer",
-                        "example": 1327362
-                    },
-                    "setup": {
-                        "$ref": "#/components/schemas/VPS.V1.VirtualMachine.SetupRequest"
-                    },
-                    "coupons": {
-                        "description": "Discount coupon codes",
-                        "type": "array",
-                        "items": {
-                            "example": [
-                                "Coupon 3"
-                            ]
-                        }
-                    }
-                },
-                "type": "object"
-            },
             "VPS.V1.VirtualMachine.Recovery.StartRequest": {
                 "required": [
                     "root_password"
@@ -31284,17 +31204,6 @@
                         "description": "Explanation of what happens next",
                         "type": "string",
                         "example": "Payment is being processed. The order will complete automatically once payment is confirmed."
-                    }
-                },
-                "type": "object"
-            },
-            "Billing.V1.Order.VirtualMachineOrderResource": {
-                "properties": {
-                    "order": {
-                        "$ref": "#/components/schemas/Billing.V1.Order.OrderResource"
-                    },
-                    "virtual_machine": {
-                        "$ref": "#/components/schemas/VPS.V1.VirtualMachine.VirtualMachineResource"
                     }
                 },
                 "type": "object"
