@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.24.0",
+        "version": "6.24.1",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -25539,11 +25539,13 @@
                     "time": {
                         "description": "Cron schedule expression (for example \"0 2 * * *\" runs daily at 02:00).",
                         "type": "string",
+                        "maxLength": 255,
                         "example": "0 2 * * *"
                     },
                     "command": {
-                        "description": "Command to execute on the schedule.",
+                        "description": "Command to execute on the schedule. At most 255 characters, where each shell special character (such as & ; | > < * ? $ and brackets) counts as two.",
                         "type": "string",
+                        "maxLength": 255,
                         "example": "php /home/u123456789/cleanup.php"
                     }
                 },
@@ -25582,9 +25584,11 @@
                         "example": "u123456789_admin"
                     },
                     "password": {
-                        "description": "Database user password.",
+                        "description": "Database user password: 8 to 50 characters with uppercase and lowercase letters and a number. Must differ from the database user.",
                         "type": "string",
                         "format": "password",
+                        "maxLength": 50,
+                        "minLength": 8,
                         "example": "Str0ngP@ssword!"
                     },
                     "website_domain": {
@@ -26560,7 +26564,7 @@
                 ],
                 "properties": {
                     "from": {
-                        "description": "Source URL on the selected website",
+                        "description": "Source URL on the selected website. Must be a full http or https URL.",
                         "type": "string",
                         "maxLength": 255,
                         "example": "https://example.com/old-page"
