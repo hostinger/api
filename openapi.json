@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.24.3",
+        "version": "6.25.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -14424,6 +14424,449 @@
                 "x-scalar-stability": "experimental"
             }
         },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}": {
+            "put": {
+                "tags": [
+                    "Managed Apps: Firewalls"
+                ],
+                "summary": "Rename firewall",
+                "description": "Rename a firewall of a Managed apps virtual machine.",
+                "operationId": "managed-apps_renameFirewallV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_firewall_id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedApps.V1.Firewall.StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            },
+            "delete": {
+                "tags": [
+                    "Managed Apps: Firewalls"
+                ],
+                "summary": "Remove firewall",
+                "description": "Delete a firewall of a Managed apps virtual machine with all its rules, and apply the rules of the firewalls\nleft. **The firewall and its rules cannot be restored.** With no enabled firewall left, all inbound traffic is\nallowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_removeFirewallV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_firewall_id"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/disable": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Firewalls"
+                ],
+                "summary": "Disable firewall",
+                "description": "Disable a firewall of a Managed apps virtual machine, keeping its rules. With every firewall disabled, all\ninbound traffic is allowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_disableFirewallV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_firewall_id"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/enable": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Firewalls"
+                ],
+                "summary": "Enable firewall",
+                "description": "Enable a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no\nrule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web\naddress. The virtual machine must be running or stopped.\n\nReturns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_enableFirewallV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_firewall_id"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Firewalls"
+                ],
+                "summary": "List firewalls",
+                "description": "Retrieve the firewalls of a Managed apps virtual machine with their rules.\n\nWhile any firewall is enabled, inbound traffic that no rule of an enabled firewall allows is dropped: both\ndirect connections to the virtual machine and its web address.",
+                "operationId": "managed-apps_listFirewallsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            },
+            "post": {
+                "tags": [
+                    "Managed Apps: Firewalls"
+                ],
+                "summary": "Create firewall",
+                "description": "Create a firewall on a Managed apps virtual machine. The firewall starts disabled and without rules. A virtual\nmachine can have one firewall.",
+                "operationId": "managed-apps_createFirewallV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedApps.V1.Firewall.StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules/{ruleId}": {
+            "put": {
+                "tags": [
+                    "Managed Apps: Firewalls"
+                ],
+                "summary": "Edit firewall rule",
+                "description": "Replace a rule of a firewall of a Managed apps virtual machine. On an enabled firewall the change is not\napplied until you sync the firewalls.\n\nReturns the firewall with its rules.",
+                "operationId": "managed-apps_editFirewallRuleV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_firewall_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_firewall_rule_id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedApps.V1.Firewall.Rule.StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            },
+            "delete": {
+                "tags": [
+                    "Managed Apps: Firewalls"
+                ],
+                "summary": "Remove firewall rule",
+                "description": "Delete a rule of a firewall of a Managed apps virtual machine. **The rule cannot be restored.** On an enabled\nfirewall the change is not applied until you sync the firewalls.\n\nReturns the firewall with its rules.",
+                "operationId": "managed-apps_removeFirewallRuleV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_firewall_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_firewall_rule_id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Firewalls"
+                ],
+                "summary": "Add firewall rule",
+                "description": "Add an allow rule to a firewall of a Managed apps virtual machine, up to 100 rules. On an enabled firewall the\nrule is not applied until you sync the firewalls.\n\nReturns the firewall with its rules.",
+                "operationId": "managed-apps_addFirewallRuleV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_firewall_id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedApps.V1.Firewall.Rule.StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/sync": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Firewalls"
+                ],
+                "summary": "Sync firewalls",
+                "description": "Apply the current rules of every enabled firewall of a Managed apps virtual machine, after rule changes left a\nfirewall not synced. The virtual machine must be running or stopped.\n\nReturns the sync action. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_syncFirewallsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
         "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot": {
             "get": {
                 "tags": [
@@ -26682,6 +27125,69 @@
                         "type": "string",
                         "maxLength": 8192,
                         "example": "TZ=UTC\nOPENCLAW_GATEWAY_TOKEN=__REDACTED__"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Firewall.Rule.StoreRequest": {
+                "required": [
+                    "protocol",
+                    "source"
+                ],
+                "properties": {
+                    "protocol": {
+                        "description": "SSH, HTTP, HTTPS, MySQL and PostgreSQL are stored by name with their port and applied as TCP",
+                        "type": "string",
+                        "enum": [
+                            "TCP",
+                            "UDP",
+                            "ICMP",
+                            "ICMPv6",
+                            "GRE",
+                            "ESP",
+                            "AH",
+                            "any",
+                            "SSH",
+                            "HTTP",
+                            "HTTPS",
+                            "MySQL",
+                            "PostgreSQL"
+                        ],
+                        "example": "TCP"
+                    },
+                    "port": {
+                        "description": "`any`, a port (`22`) or a range (`1000:2000`). Required for TCP and UDP; for SSH, HTTP, HTTPS, MySQL and PostgreSQL leave it out or send their port; for other protocols leave it out or send `any`",
+                        "type": "string",
+                        "example": "22",
+                        "nullable": true
+                    },
+                    "source": {
+                        "type": "string",
+                        "enum": [
+                            "any",
+                            "custom"
+                        ],
+                        "example": "custom"
+                    },
+                    "source_detail": {
+                        "description": "IPv4 or IPv6 address or CIDR, required when `source` is `custom`; ICMP takes IPv4 only, ICMPv6 IPv6 only",
+                        "type": "string",
+                        "example": "203.0.113.10",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Firewall.StoreRequest": {
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Name to recognise the firewall by: letters, digits, spaces and _ . @ -",
+                        "type": "string",
+                        "maxLength": 100,
+                        "example": "Office only"
                     }
                 },
                 "type": "object"
@@ -39965,6 +40471,124 @@
                 },
                 "type": "object"
             },
+            "ManagedApps.V1.Firewall.FirewallCollection": {
+                "description": "Array of [`ManagedApps.V1.Firewall.FirewallResource`](#model/managedappsv1firewallfirewallresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+                }
+            },
+            "ManagedApps.V1.Firewall.FirewallResource": {
+                "properties": {
+                    "id": {
+                        "description": "Firewall ID",
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "name": {
+                        "description": "Firewall name",
+                        "type": "string",
+                        "example": "Office only"
+                    },
+                    "is_enabled": {
+                        "description": "While any firewall of the virtual machine is enabled, inbound traffic its rules do not allow is dropped",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_synced": {
+                        "description": "`false` while rule changes of an enabled firewall are not applied yet; sync the firewalls to apply them",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "rules_count": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "rules": {
+                        "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallRuleCollection"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.Firewall.FirewallRuleCollection": {
+                "description": "Array of [`ManagedApps.V1.Firewall.FirewallRuleResource`](#model/managedappsv1firewallfirewallruleresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallRuleResource"
+                }
+            },
+            "ManagedApps.V1.Firewall.FirewallRuleResource": {
+                "properties": {
+                    "id": {
+                        "description": "Firewall rule ID",
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "action": {
+                        "description": "Only allow rules exist",
+                        "type": "string",
+                        "enum": [
+                            "accept"
+                        ],
+                        "example": "accept"
+                    },
+                    "protocol": {
+                        "description": "Protocol as sent; SSH, HTTP, HTTPS, MySQL and PostgreSQL come back by name with their port",
+                        "type": "string",
+                        "enum": [
+                            "TCP",
+                            "UDP",
+                            "ICMP",
+                            "ICMPv6",
+                            "GRE",
+                            "ESP",
+                            "AH",
+                            "any",
+                            "SSH",
+                            "HTTP",
+                            "HTTPS",
+                            "MySQL",
+                            "PostgreSQL"
+                        ],
+                        "example": "SSH"
+                    },
+                    "port": {
+                        "description": "`any`, a port or a port range",
+                        "type": "string",
+                        "example": "22"
+                    },
+                    "source": {
+                        "type": "string",
+                        "enum": [
+                            "any",
+                            "custom"
+                        ],
+                        "example": "custom"
+                    },
+                    "source_detail": {
+                        "description": "`any`, or the IP address or CIDR",
+                        "type": "string",
+                        "example": "203.0.113.10"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
             "ManagedApps.V1.Metrics.MetricsPointCollection": {
                 "description": "Array of [`ManagedApps.V1.Metrics.MetricsPointResource`](#model/managedappsv1metricsmetricspointresource)",
                 "type": "array",
@@ -45919,6 +46543,26 @@
                     "example": 6
                 }
             },
+            "managed_apps_firewall_id": {
+                "name": "firewallId",
+                "in": "path",
+                "description": "Firewall ID",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": 3
+                }
+            },
+            "managed_apps_firewall_rule_id": {
+                "name": "ruleId",
+                "in": "path",
+                "description": "Firewall rule ID",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": 12
+                }
+            },
             "managed_apps_metrics_period": {
                 "name": "period",
                 "in": "query",
@@ -47068,6 +47712,12 @@
             "x-parent": "Managed Apps"
         },
         {
+            "name": "Managed Apps: Firewalls",
+            "description": "Control which inbound traffic reaches a Managed apps virtual\nmachine: create its firewall, add, edit and remove allow rules,\nand enable, disable, sync or remove the firewall.",
+            "x-displayName": "Firewalls",
+            "x-parent": "Managed Apps"
+        },
+        {
             "name": "Ecommerce"
         },
         {
@@ -47311,7 +47961,8 @@
                 "Managed Apps: Catalog",
                 "Managed Apps: Actions",
                 "Managed Apps: SSH keys",
-                "Managed Apps: Snapshots"
+                "Managed Apps: Snapshots",
+                "Managed Apps: Firewalls"
             ]
         },
         {
