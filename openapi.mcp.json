@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.0.0",
+        "version": "8.1.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -20142,67 +20142,6 @@
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     }
                 }
-            }
-        },
-        "/api/vps/v1/virtual-machines/{virtualMachineId}/metrics": {
-            "get": {
-                "tags": [
-                    "VPS: Virtual machine"
-                ],
-                "summary": "Get metrics",
-                "description": "Deprecated: use `GET /api/vps/v2/virtual-machines/{virtualMachineId}/metrics` instead.\n\nRetrieve historical metrics for a specified virtual machine.\n\nIt includes the following metrics: \n- CPU usage\n- Memory usage\n- Disk usage\n- Network usage\n- Uptime\n\nUse this endpoint to monitor VPS performance and resource utilization over time.",
-                "operationId": "VPS_getMetricsV1",
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/virtualMachineId"
-                    },
-                    {
-                        "name": "date_from",
-                        "in": "query",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "date-time",
-                            "default": null,
-                            "example": "2025-05-01T00:00:00Z"
-                        }
-                    },
-                    {
-                        "name": "date_to",
-                        "in": "query",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "date-time",
-                            "default": null,
-                            "example": "2025-06-01T00:00:00Z"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsCollection"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
-                    }
-                },
-                "deprecated": true,
-                "x-scalar-ignore": true,
-                "x-optic-ignore-example": true
             }
         },
         "/api/vps/v1/virtual-machines/{virtualMachineId}/nameservers": {
@@ -43030,124 +42969,6 @@
                         "format": "date-time",
                         "example": "2025-03-27T11:54:22Z",
                         "nullable": true
-                    }
-                },
-                "type": "object"
-            },
-            "VPS.V1.Metrics.MetricsCollection": {
-                "properties": {
-                    "cpu_usage": {
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-                            }
-                        ],
-                        "nullable": true,
-                        "description": "CPU usage in percentage, 0 - 100%",
-                        "type": "object",
-                        "example": {
-                            "unit": "%",
-                            "usage": {
-                                "1742269632": 1.45
-                            }
-                        }
-                    },
-                    "ram_usage": {
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-                            }
-                        ],
-                        "nullable": true,
-                        "description": "RAM usage in bytes",
-                        "type": "object",
-                        "example": {
-                            "unit": "bytes",
-                            "usage": {
-                                "1742269632": 554176512
-                            }
-                        }
-                    },
-                    "disk_space": {
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-                            }
-                        ],
-                        "nullable": true,
-                        "description": "Disk space usage in bytes",
-                        "type": "object",
-                        "example": {
-                            "unit": "bytes",
-                            "usage": {
-                                "1742269632": 2620018688
-                            }
-                        }
-                    },
-                    "outgoing_traffic": {
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-                            }
-                        ],
-                        "nullable": true,
-                        "description": "Outgoing traffic in bytes",
-                        "type": "object",
-                        "example": {
-                            "unit": "bytes",
-                            "usage": {
-                                "1742269632": 784800
-                            }
-                        }
-                    },
-                    "incoming_traffic": {
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-                            }
-                        ],
-                        "nullable": true,
-                        "description": "Incoming traffic in bytes",
-                        "type": "object",
-                        "example": {
-                            "unit": "bytes",
-                            "usage": {
-                                "1742269632": 8978400
-                            }
-                        }
-                    },
-                    "uptime": {
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-                            }
-                        ],
-                        "nullable": true,
-                        "description": "Uptime in milliseconds",
-                        "type": "object",
-                        "example": {
-                            "unit": "milliseconds",
-                            "usage": {
-                                "1742269632": 455248
-                            }
-                        }
-                    }
-                },
-                "type": "object"
-            },
-            "VPS.V1.Metrics.MetricsResource": {
-                "properties": {
-                    "unit": {
-                        "description": "Measurement unit",
-                        "type": "string",
-                        "example": "measurement-unit"
-                    },
-                    "usage": {
-                        "description": "Object, containing UNIX timestamps as a key and measurement as a value.",
-                        "type": "object",
-                        "example": {
-                            "timestamp": 123
-                        }
                     }
                 },
                 "type": "object"
