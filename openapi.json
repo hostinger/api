@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.23.0",
+        "version": "6.24.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -14416,6 +14416,150 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Snapshots"
+                ],
+                "summary": "Get virtual machine snapshot",
+                "description": "Retrieve the snapshot of a Managed apps virtual machine. A virtual machine keeps one snapshot at most, for one\nday after it is taken.\n\nReturns 404 when the virtual machine has no snapshot.",
+                "operationId": "managed-apps_getVirtualMachineSnapshotV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Snapshot.SnapshotResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            },
+            "post": {
+                "tags": [
+                    "Managed Apps: Snapshots"
+                ],
+                "summary": "Take virtual machine snapshot",
+                "description": "Take a snapshot of the disk of a Managed apps virtual machine, to restore it to this point later. The\nsnapshot is kept for one day.\n\n**Taking a snapshot replaces the existing one**, which cannot be restored afterwards.\n\nReturns the snapshot action. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_takeVirtualMachineSnapshotV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            },
+            "delete": {
+                "tags": [
+                    "Managed Apps: Snapshots"
+                ],
+                "summary": "Delete virtual machine snapshot",
+                "description": "Delete the snapshot of a Managed apps virtual machine. A deleted snapshot cannot be restored.\n\nReturns the delete action. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_deleteVirtualMachineSnapshotV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot/restore": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Snapshots"
+                ],
+                "summary": "Restore virtual machine snapshot",
+                "description": "Restore the disk of a Managed apps virtual machine to its snapshot. **Every change made on the virtual\nmachine since the snapshot was taken is lost** and cannot be recovered. The virtual machine restarts; the\nsnapshot is kept.\n\nReturns the restore action. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_restoreVirtualMachineSnapshotV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -39929,6 +40073,29 @@
                 },
                 "type": "object"
             },
+            "ManagedApps.V1.Snapshot.SnapshotResource": {
+                "properties": {
+                    "id": {
+                        "description": "Snapshot ID",
+                        "type": "integer",
+                        "example": 7
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expires_at": {
+                        "description": "When the snapshot is deleted, one day after it was taken",
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
             "ManagedApps.V1.SshKey.SshKeyCollection": {
                 "description": "Array of [`ManagedApps.V1.SshKey.SshKeyResource`](#model/managedappsv1sshkeysshkeyresource)",
                 "type": "array",
@@ -46891,6 +47058,12 @@
             "x-parent": "Managed Apps"
         },
         {
+            "name": "Managed Apps: Snapshots",
+            "description": "Take, view, restore and delete the snapshot of a Managed apps\nvirtual machine's disk. Each virtual machine keeps one snapshot\nfor one day.",
+            "x-displayName": "Snapshots",
+            "x-parent": "Managed Apps"
+        },
+        {
             "name": "Ecommerce"
         },
         {
@@ -47133,7 +47306,8 @@
                 "Managed Apps: Applications",
                 "Managed Apps: Catalog",
                 "Managed Apps: Actions",
-                "Managed Apps: SSH keys"
+                "Managed Apps: SSH keys",
+                "Managed Apps: Snapshots"
             ]
         },
         {
