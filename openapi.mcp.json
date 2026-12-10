@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "6.25.0",
+        "version": "6.25.1",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -46792,7 +46792,7 @@
         },
         {
             "name": "Managed Apps: Virtual machines",
-            "description": "View and set up the virtual machines that run your Managed apps,\nand change the app they run. Each virtual machine runs one app,\nsuch as OpenClaw, Hermes, n8n or Paperclip, as a Docker Compose\nproject, and answers on its own domain and IP addresses.",
+            "description": "View, set up, power on and reboot the virtual machines that run\nyour Managed apps, read their usage metrics, set their root password\nand change the app they run. Each virtual machine runs one app,\nsuch as OpenClaw, Hermes, n8n or Paperclip, as a Docker Compose\nproject, and answers on its own domain and IP addresses.",
             "x-displayName": "Virtual machines",
             "x-parent": "Managed Apps"
         },
