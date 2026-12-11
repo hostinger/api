@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.3.0",
+        "version": "8.3.1",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -21619,7 +21619,7 @@
                     "WordPress: Installations"
                 ],
                 "summary": "Check if WordPress installations are valid",
-                "description": "Check whether one or more WordPress installations are valid and working\ncorrectly. Detects broken installations caused by missing files, broken\nplugins, themes and similar issues.\n\nProvide the WordPress installation (software) identifiers in the body. They\ncan be obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield).",
+                "description": "Check whether one or more WordPress installations are valid. An installation\nis valid when WordPress core is intact: its files are present and WordPress\nloads with plugins and themes skipped.\n\nAn error in a plugin or theme does not make an installation invalid, so a\nwebsite that answers with an error can still be valid. To look for such an\nerror, read the website's error log with\nGET /api/hosting/v1/accounts/{username}/websites/{domain}/error-logs.\n\nProvide the WordPress installation (software) identifiers in the body. They\ncan be obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield).",
                 "operationId": "hosting_checkIfWordPressInstallationsAreValidV1",
                 "parameters": [
                     {
@@ -29545,7 +29545,7 @@
                 ],
                 "properties": {
                     "software_ids": {
-                        "description": "WordPress installation (software) identifiers to validate.",
+                        "description": "WordPress installation (software) identifiers to check.",
                         "type": "array",
                         "items": {
                             "description": "Software identifier",
@@ -29560,7 +29560,7 @@
                         ]
                     },
                     "force": {
-                        "description": "Force fresh validation without cache. Preferable for troubleshooting purposes.",
+                        "description": "Run a fresh check of WordPress core instead of using the cached result. Set to true when\ntroubleshooting, because the cached result can be outdated.",
                         "type": "boolean",
                         "default": false,
                         "example": false
@@ -45239,7 +45239,7 @@
                         "example": "123"
                     },
                     "is_valid": {
-                        "description": "Whether the WordPress installation is valid and working correctly",
+                        "description": "Whether WordPress core is intact: its files are present and WordPress loads with plugins and themes\nskipped. An error in a plugin or theme does not make it false.",
                         "type": "boolean",
                         "example": true
                     }
