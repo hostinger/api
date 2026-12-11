@@ -27,7 +27,7 @@ The usage & documentation for each SDK can be found in the respective repositori
 - Terraform - https://github.com/hostinger/terraform-provider-hostinger
 - TypeScript - https://github.com/hostinger/api-typescript-sdk
 - n8n Node - https://github.com/hostinger/api-n8n-node
-- MCP Server - https://github.com/hostinger/api-mcp-server
+- MCP Server - https://github.com/hostinger/mcp
 - Postman Collection - https://www.postman.com/hostinger-api
 
 ## Change log
