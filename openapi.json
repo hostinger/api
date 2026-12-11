@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.1.0",
+        "version": "8.2.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -2775,6 +2775,52 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/DNS.V1.Zone.DestroyRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/dns/v1/zones/{domain}/records": {
+            "post": {
+                "tags": [
+                    "DNS: Zone"
+                ],
+                "summary": "Add DNS record",
+                "description": "Add one DNS record to the selected domain.\n\nThis endpoint only adds. Other values with the same name and type (for example SPF and verification\n`TXT` records at `@`) are kept. `name` may be `@`, a subdomain such as `www`, or the full name\n(`www.example.com`), in any letter case.\n\nAll values with the same name and type share one TTL: `ttl`, when given, changes it for all of them;\nwhen omitted, the existing TTL is kept (a new name and type gets the default TTL for its type).\n\nAdding a mail record (`MX`, or an SPF or DKIM `TXT`) to a domain without real mail records also removes\nthe placeholder anti-spoofing records Hostinger adds to such domains (a null `MX` and a reject-all SPF\nand DMARC), because they would block the new mail setup.\n\nTo replace existing values, use the update DNS records endpoint.\n\nUse this endpoint to add a record such as a verification `TXT`, an `MX` or a subdomain `A` record.",
+                "operationId": "DNS_addDNSRecordV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/domain"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DNS.V1.Zone.Record.StoreRequest"
                             }
                         }
                     }
@@ -24334,6 +24380,48 @@
                             },
                             "type": "object"
                         }
+                    }
+                },
+                "type": "object"
+            },
+            "DNS.V1.Zone.Record.StoreRequest": {
+                "required": [
+                    "name",
+                    "type",
+                    "content"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Name of the record: `@` for the domain itself, or a subdomain such as `www`. The full name (`www.example.com`) also works",
+                        "type": "string",
+                        "example": "@"
+                    },
+                    "type": {
+                        "description": "Type of the record",
+                        "type": "string",
+                        "enum": [
+                            "A",
+                            "AAAA",
+                            "CNAME",
+                            "ALIAS",
+                            "MX",
+                            "TXT",
+                            "NS",
+                            "SOA",
+                            "SRV",
+                            "CAA"
+                        ],
+                        "example": "TXT"
+                    },
+                    "content": {
+                        "description": "Value of the record to add, e.g. an IP address for `A` or the text for `TXT`",
+                        "type": "string",
+                        "example": "google-site-verification=abc123"
+                    },
+                    "ttl": {
+                        "description": "TTL (Time-To-Live) in seconds for every value of this name and type. Kept when omitted",
+                        "type": "integer",
+                        "example": 3600
                     }
                 },
                 "type": "object"
