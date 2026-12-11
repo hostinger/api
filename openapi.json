@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.4.0",
+        "version": "8.4.1",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -11846,7 +11846,7 @@
                     "Hosting: Websites"
                 ],
                 "summary": "List websites",
-                "description": "Retrieve a paginated list of websites (CloudLinux, Builder, and Horizons) accessible to the\nauthenticated client.\n\nThis endpoint returns websites from your hosting accounts as well as\nwebsites from other client hosting accounts that have shared access\nwith you.\n\nEach website includes a `website_type` field describing the type of\nwebsite detected on the underlying platform (`wordpress`, `builder`,\n`horizons`, `nodejs`, or `other`). Some fields, such as\n`vhost_type`, `username`, and `root_directory`, only apply to\nCloudLinux websites and are null for other platforms.\n\nUse `website_types` to list only websites of a given detected type, e.g. only\nWordPress websites (`website_types=wordpress`) or only Node.js websites\n(`website_types=nodejs`). Combine with the other available query parameters to\nfilter by username, order ID, enabled status, or domain name for more targeted\nresults.\n\nA website appears in this list before its server-side setup has finished, and\n`is_enabled` reflects suspension, not readiness. To know when a newly created website\nis ready for file, deploy or database operations, poll the list website setups\nendpoint instead.",
+                "description": "Retrieve a paginated list of websites (CloudLinux, Builder, and Horizons) accessible to the\nauthenticated client.\n\nThis endpoint returns websites from your hosting accounts as well as\nwebsites from other client hosting accounts that have shared access\nwith you.\n\nEach website includes a `website_type` field describing the type of\nwebsite detected on the underlying platform (`wordpress`, `builder`,\n`horizons`, `nodejs`, or `other`). Some fields, such as\n`vhost_type` and `root_directory`, only apply to\nCloudLinux websites and are null for other platforms. `username` is null\nonly for a website that is not on a hosting account.\n\nUse `website_types` to list only websites of a given detected type, e.g. only\nWordPress websites (`website_types=wordpress`) or only Node.js websites\n(`website_types=nodejs`). Combine with the other available query parameters to\nfilter by username, order ID, enabled status, or domain name for more targeted\nresults.\n\nA website appears in this list before its server-side setup has finished, and\n`is_enabled` reflects suspension, not readiness. To know when a newly created website\nis ready for file, deploy or database operations, poll the list website setups\nendpoint instead.",
                 "operationId": "hosting_listWebsitesV1",
                 "parameters": [
                     {
@@ -22673,7 +22673,7 @@
                     "WordPress: Plugins"
                 ],
                 "summary": "List available WordPress plugins",
-                "description": "List plugins recommended for installation on a WordPress installation that are\nnot yet installed.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+                "description": "List plugins recommended for installation on a WordPress installation that are\nnot yet installed.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nTo list the plugins already installed, use\nGET /api/hosting/v1/accounts/{username}/wordpress/{software}/plugins.",
                 "operationId": "hosting_listAvailableWordPressPluginsV1",
                 "parameters": [
                     {
@@ -22759,7 +22759,7 @@
                     "WordPress: Plugins"
                 ],
                 "summary": "Search WordPress plugins",
-                "description": "Search the WordPress.org plugin directory for plugins available to install.\n\nUse the returned `slug` values with\nPOST /api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install.",
+                "description": "Search the WordPress.org plugin directory for plugins available to install.\n\nUse the returned `slug` values with\nPOST /api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/install.",
                 "operationId": "hosting_searchWordPressPluginsV1",
                 "parameters": [
                     {
@@ -22800,7 +22800,7 @@
                     "WordPress: Plugins"
                 ],
                 "summary": "List suggested WordPress plugins",
-                "description": "List curated plugin suggestions grouped by website type.\n\nUse the returned `slug` values with\nPOST /api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install.",
+                "description": "List curated plugin suggestions grouped by website type.\n\nUse the returned `slug` values with\nPOST /api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/install.",
                 "operationId": "hosting_listSuggestedWordPressPluginsV1",
                 "parameters": [
                     {
@@ -23210,7 +23210,7 @@
                     "WordPress: Themes"
                 ],
                 "summary": "List WordPress themes",
-                "description": "List WordPress themes available to install.\n\nUse the returned `slug` values with\nPOST /api/hosting/v1/accounts/{username}/wordpress/{software}/themes/install.",
+                "description": "List WordPress themes available to install.\n\nUse the returned `slug` values with\nPOST /api/hosting/v1/accounts/{username}/wordpress/{software}/themes/install.\n\nTo list the themes already installed on a WordPress installation, use\nGET /api/hosting/v1/accounts/{username}/wordpress/{software}/themes.",
                 "operationId": "hosting_listWordPressThemesV1",
                 "parameters": [
                     {
@@ -39642,9 +39642,9 @@
                         "example": true
                     },
                     "username": {
-                        "description": "Username. Not applicable for U4S websites.",
+                        "description": "Hosting account username. Null for a website that is not on a hosting account.",
                         "type": "string",
-                        "example": "cl_user123",
+                        "example": "u123456789",
                         "nullable": true
                     },
                     "client_id": {
@@ -39666,7 +39666,7 @@
                     "root_directory": {
                         "description": "Root directory path. Only present for CloudLinux websites.",
                         "type": "string",
-                        "example": "/home/u123456798/domains/example.com/public_html",
+                        "example": "/home/u123456789/domains/example.com/public_html",
                         "nullable": true
                     },
                     "parent_domain": {
@@ -47086,17 +47086,18 @@
             "username": {
                 "name": "username",
                 "in": "query",
-                "description": "Filter by specific username",
+                "description": "Filter by hosting account username",
                 "required": false,
                 "schema": {
                     "type": "string",
-                    "example": "cl_user123",
+                    "example": "u123456789",
                     "nullable": true
                 }
             },
             "username_path": {
                 "name": "username",
                 "in": "path",
+                "description": "Hosting account username, for example `u123456789`. Returned as `username` by\nGET /api/hosting/v1/websites (null for a website that is not on a hosting account) and by\nGET /api/hosting/v1/wordpress/installations.",
                 "required": true,
                 "schema": {
                     "type": "string",
