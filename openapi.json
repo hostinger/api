@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.6.0",
+        "version": "8.7.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -2497,6 +2497,108 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/Billing.V1.Subscription.Renewal.RenewRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Billing.V1.Order.OrderResource"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "Payment is being processed, the order will complete asynchronously",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Billing.V1.Order.PaymentProcessingResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/billing/v1/subscriptions/{subscriptionId}/upgrade/estimate": {
+            "post": {
+                "tags": [
+                    "Billing: Subscriptions"
+                ],
+                "summary": "Estimate subscription upgrade",
+                "description": "Estimate the price of upgrading a subscription to another plan.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The estimate\nincludes discounts, the coupon and tax. The credit for the unused time of\nthe current plan is in `credits_applied` for most plans and in `discount`\nfor others; `amount_due` already accounts for it and is what the\n[upgrade endpoint](#tag/billing-subscriptions) charges for the same request.\n\nThe estimate uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nUse this endpoint to show the customer the price before upgrading.",
+                "operationId": "billing_estimateSubscriptionUpgradeV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/subscriptionId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Billing.V1.Subscription.Upgrade.EstimateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Billing.V1.Subscription.Upgrade.UpgradeEstimateResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/billing/v1/subscriptions/{subscriptionId}/upgrade": {
+            "post": {
+                "tags": [
+                    "Billing: Subscriptions"
+                ],
+                "summary": "Upgrade subscription",
+                "description": "Upgrade a subscription to another plan and charge the difference.\nThis places a real order and charges the payment method. First call the\n[upgrade estimate endpoint](#tag/billing-subscriptions) with the same\nrequest, show the customer its `amount_due`, and get their confirmation\nbefore calling.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions).\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nThe order uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nIf the response is `202 Accepted`, the payment is still being processed and the upgrade will\ncomplete asynchronously once the payment is confirmed.\n\nUse this endpoint to move a subscription to a higher plan.",
+                "operationId": "billing_upgradeSubscriptionV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/subscriptionId"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Billing.V1.Subscription.Upgrade.UpgradeRequest"
                             }
                         }
                     }
@@ -27137,6 +27239,65 @@
                 },
                 "type": "object"
             },
+            "Billing.V1.Subscription.Upgrade.EstimateRequest": {
+                "required": [
+                    "item_price_id"
+                ],
+                "properties": {
+                    "item_price_id": {
+                        "description": "Price item ID of the target plan, one of the subscription's `upgrade_prices`",
+                        "type": "string",
+                        "example": "hostingercom-vps-kvm4-usd-1m"
+                    },
+                    "quantity": {
+                        "description": "Quantity of the target plan. Defaults to 1; it cannot be lower than the current quantity",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "coupons": {
+                        "description": "Discount coupon codes. At most one, and it must be valid for upgrades",
+                        "type": "array",
+                        "items": {
+                            "example": [
+                                "Coupon 3"
+                            ]
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Billing.V1.Subscription.Upgrade.UpgradeRequest": {
+                "required": [
+                    "item_price_id"
+                ],
+                "properties": {
+                    "item_price_id": {
+                        "description": "Price item ID of the target plan, one of the subscription's `upgrade_prices`",
+                        "type": "string",
+                        "example": "hostingercom-vps-kvm4-usd-1m"
+                    },
+                    "quantity": {
+                        "description": "Quantity of the target plan. Defaults to 1; it cannot be lower than the current quantity",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "payment_method_id": {
+                        "description": "Payment method ID, default will be used if not provided",
+                        "type": "integer",
+                        "example": 1327362
+                    },
+                    "coupons": {
+                        "description": "Discount coupon codes. At most one, and it must be valid for upgrades",
+                        "type": "array",
+                        "items": {
+                            "example": [
+                                "Coupon 3"
+                            ]
+                        }
+                    }
+                },
+                "type": "object"
+            },
             "DNS.V1.Zone.DestroyRequest": {
                 "required": [
                     "filters"
@@ -35863,6 +36024,32 @@
                         "format": "date-time",
                         "example": "2025-02-28T11:54:22Z",
                         "nullable": true
+                    },
+                    "upgrade_prices": {
+                        "$ref": "#/components/schemas/Billing.V1.Subscription.SubscriptionUpgradePriceCollection"
+                    }
+                },
+                "type": "object"
+            },
+            "Billing.V1.Subscription.SubscriptionUpgradePriceCollection": {
+                "description": "Plans the subscription can be upgraded to, with their upgrade prices. Empty when there is nothing to upgrade to. A cancelled subscription may still list plans, but upgrading it is rejected.",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Billing.V1.Subscription.SubscriptionUpgradePriceResource"
+                }
+            },
+            "Billing.V1.Subscription.SubscriptionUpgradePriceResource": {
+                "properties": {
+                    "item_price_id": {
+                        "description": "Price item ID of the plan the subscription can be upgraded to",
+                        "type": "string",
+                        "example": "hostingercom-vps-kvm4-usd-1m"
+                    },
+                    "price": {
+                        "description": "Upgrade price in cents, before tax. `null` when it is not available; the upgrade estimate endpoint gives the exact amount charged.",
+                        "type": "integer",
+                        "example": 2599,
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -35924,6 +36111,46 @@
                         "type": "string",
                         "format": "date-time",
                         "example": "2025-02-27T11:54:22Z"
+                    }
+                },
+                "type": "object"
+            },
+            "Billing.V1.Subscription.Upgrade.UpgradeEstimateResource": {
+                "properties": {
+                    "currency": {
+                        "description": "Currency code",
+                        "type": "string",
+                        "example": "USD"
+                    },
+                    "subtotal": {
+                        "description": "Price of the target plan (exc. VAT), in cents",
+                        "type": "integer",
+                        "example": 7188
+                    },
+                    "discount": {
+                        "description": "Discounts, in cents: the upgrade discount, coupons and, for some plans, the credit for the unused time of the current plan",
+                        "type": "integer",
+                        "example": 13200
+                    },
+                    "tax": {
+                        "description": "Tax in cents",
+                        "type": "integer",
+                        "example": 1509
+                    },
+                    "total": {
+                        "description": "Amount after all discounts, including tax, before credits, in cents",
+                        "type": "integer",
+                        "example": 8697
+                    },
+                    "credits_applied": {
+                        "description": "Credits deducted from `total`, in cents: the credit for the unused time of the current plan on most plans, plus any credit balance on the account",
+                        "type": "integer",
+                        "example": 2868
+                    },
+                    "amount_due": {
+                        "description": "`total` minus `credits_applied`: the amount charged to the payment method when the upgrade is ordered, in cents",
+                        "type": "integer",
+                        "example": 5829
                     }
                 },
                 "type": "object"
