@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.5.6",
+        "version": "8.5.7",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -4869,6 +4869,65 @@
                 }
             }
         },
+        "/api/ecommerce/v1/stores/{store_id}/invoices/exports": {
+            "post": {
+                "tags": [
+                    "Ecommerce: Orders"
+                ],
+                "summary": "Email invoice archive",
+                "description": "Email the store owner a link to a ZIP of the invoices the store issued from `from` to `to`\n(inclusive days): the stored PDFs, cancellation documents included, and a CSV register with each\ninvoice's buyer and net, tax and gross per tax rate. Returns at once; the emailed link works for 48\nhours. It does not return the archive or the link and emails no one but the owner. A range spans at\nmost 366 days and 10000 invoices. 400 codes: invoice_archive_range_too_long,\ninvoice_archive_no_documents, invoice_archive_too_many_documents. 409 invoice_archive_no_owner_email.\nErrors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_emailInvoiceArchiveV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Invoice.ExportRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Invoice.InvoiceExportResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/ecommerce/v1/miscellaneous/custom-storefront-instructions": {
             "get": {
                 "tags": [
@@ -4960,6 +5019,62 @@
                 }
             }
         },
+        "/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/downloads-link": {
+            "post": {
+                "tags": [
+                    "Ecommerce: Orders"
+                ],
+                "summary": "Create order downloads link",
+                "description": "Return a link to the buyer's download page for one order with digital products, to see what the\nbuyer sees or to paste into a reply to them. Sends nothing. The page shows the order's real state:\nits files when paid, otherwise that it is not paid, refunded or canceled. Each file's download\nperiod counts from when this link is created. The link works for one year and anyone with it can\ndownload the files. 409 order_digital_items_missing: the order has no digital products. Errors\nreturn the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_createOrderDownloadsLinkV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "order_id",
+                        "in": "path",
+                        "description": "Order ID from the orders list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "order_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Order.OrderDownloadsLinkResponseResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/fulfill": {
             "post": {
                 "tags": [
@@ -5016,6 +5131,59 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/invoices": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Orders"
+                ],
+                "summary": "List order invoices",
+                "description": "List the invoices issued for an order, oldest first, with each one's number, type, issue date and\ncancellation date. An empty list means the order has no invoice yet. Returns no PDF and issues,\ncancels or sends nothing.",
+                "operationId": "ecommerce_listOrderInvoicesV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "order_id",
+                        "in": "path",
+                        "description": "Order ID from the orders list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "order_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Order.OrderInvoiceListResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -5188,6 +5356,140 @@
                 }
             }
         },
+        "/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/mark-refunded": {
+            "post": {
+                "tags": [
+                    "Ecommerce: Orders"
+                ],
+                "summary": "Mark an order as refunded",
+                "description": "Record a refund the store owner already made outside the store. No money moves and no email is sent.\nOnly open manual-payment orders flagged with `metadata.manual_refund_required` and not already\nrefunded are eligible (otherwise 409). Omitting `amount` refunds the remaining balance, or marks the\norder refunded if the balance is zero; on a mixed order with cancelled appointments and active\nlines, an appointment-cancellation flag refunds the cancelled totals less prior refunds, and any\nother flag leaves the order unchanged. A full refund restores stock, discounts and gift card usage.\nAn amount above the refundable balance returns 400. Returns the order summary. Errors return the\nupstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_markAnOrderAsRefundedV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "order_id",
+                        "in": "path",
+                        "description": "Order ID from the orders list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "order_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Order.MarkRefundedRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Order.OrderResponseResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/digital-email/resend": {
+            "post": {
+                "tags": [
+                    "Ecommerce: Orders"
+                ],
+                "summary": "Resend order digital products email",
+                "description": "Email the customer of one paid order the download links of its digital products again, with fresh\nlinks, to the address on the order and in the language they checked out in. Sends only the digital\nproducts email, never the order confirmation, and cannot send to another address. An email cannot be\nunsent. 409 codes: order_email_missing, order_digital_items_missing, order_not_paid (unpaid,\nrefunded or canceled). 429 order_digital_email_resend_rate_limited: at most 5 resends per order in\n10 minutes; wait instead of retrying. Returns the address the email was sent to. Errors return the\nupstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_resendOrderDigitalProductsEmailV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "order_id",
+                        "in": "path",
+                        "description": "Order ID from the orders list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "order_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Order.OrderDigitalEmailResponseResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/ecommerce/v1/stores/{store_id}/orders/{order_id}": {
             "get": {
                 "tags": [
@@ -5231,6 +5533,78 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/tracking": {
+            "put": {
+                "tags": [
+                    "Ecommerce: Orders"
+                ],
+                "summary": "Update order tracking",
+                "description": "Replace the tracking numbers and URLs of one fulfilment of an order. Use it to add or correct\ntracking after fulfilment instead of cancelling and fulfilling again, which emails the customer a\nsecond shipping confirmation. `tracking` is the complete list: numbers left out are removed. The\ncustomer is emailed the new tracking unless `notify_customer` is false. Omit `fulfillment_id` unless\nthe order has several fulfilments that are not canceled (otherwise 409); take the ID from the order\ndetail `fulfillments`. Tracking that TikTok Shop, Shiprocket, Printful or a bought shipping label\nsupplies cannot be edited (409). Returns the updated order detail. Errors return the upstream code\nin `message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_updateOrderTrackingV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "order_id",
+                        "in": "path",
+                        "description": "Order ID from the orders list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "order_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Order.UpdateTrackingRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Order.OrderDetailResponseResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -27518,6 +27892,30 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Invoice.ExportRequest": {
+                "required": [
+                    "from",
+                    "to"
+                ],
+                "properties": {
+                    "from": {
+                        "description": "First day of the range, YYYY-MM-DD, inclusive. The range spans at most 366 days.",
+                        "type": "string",
+                        "example": "2026-01-01"
+                    },
+                    "to": {
+                        "description": "Last day of the range, YYYY-MM-DD, inclusive.",
+                        "type": "string",
+                        "example": "2026-03-31"
+                    },
+                    "time_zone": {
+                        "description": "IANA time zone the days are counted in. Defaults to the store's time zone, then UTC.",
+                        "type": "string",
+                        "example": "Europe/Vilnius"
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Order.CancelRequest": {
                 "properties": {
                     "notify_customer": {
@@ -27568,6 +27966,63 @@
                     },
                     "notify_customer": {
                         "description": "Whether to email the customer about the fulfilment. Defaults to true.",
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Order.MarkRefundedRequest": {
+                "properties": {
+                    "amount": {
+                        "description": "Amount already refunded, in the smallest currency unit. Omit to refund the remaining balance (see the operation description for mixed orders).",
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 1500
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Order.UpdateTrackingRequest": {
+                "required": [
+                    "tracking"
+                ],
+                "properties": {
+                    "tracking": {
+                        "description": "The fulfilment's complete tracking list. It replaces the current one.",
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "tracking_number"
+                            ],
+                            "properties": {
+                                "tracking_number": {
+                                    "description": "Carrier tracking number.",
+                                    "type": "string",
+                                    "maxLength": 255,
+                                    "minLength": 1,
+                                    "example": "1Z999AA10123456784"
+                                },
+                                "url": {
+                                    "description": "Public tracking URL starting with http:// or https://. Omit it or send null when the carrier has none.",
+                                    "type": "string",
+                                    "maxLength": 2048,
+                                    "example": "https://track.example.com/1Z999AA10123456784",
+                                    "nullable": true
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "maxItems": 20,
+                        "minItems": 1
+                    },
+                    "fulfillment_id": {
+                        "description": "The fulfilment to update, from the order detail `fulfillments[].id`. Omit when the order has exactly one fulfilment that is not canceled.",
+                        "type": "string",
+                        "example": "ful_01K4A6J01SV40DT2NJM1H4CEV8"
+                    },
+                    "notify_customer": {
+                        "description": "Whether to email the customer about the tracking change. Defaults to true.",
                         "type": "boolean",
                         "example": true
                     }
@@ -36434,6 +36889,50 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Invoice.InvoiceExportResource": {
+                "properties": {
+                    "archive_id": {
+                        "description": "The archive ID.",
+                        "type": "string",
+                        "example": "invarc_01K4A6J01SV40DT2NJM1H4CEV8"
+                    },
+                    "status": {
+                        "description": "`queued`: the archive is being prepared. `already_queued`: the same range was requested recently and that archive is still on its way; nothing new was queued.",
+                        "type": "string",
+                        "enum": [
+                            "queued",
+                            "already_queued"
+                        ],
+                        "example": "queued"
+                    },
+                    "from": {
+                        "description": "First day of the range.",
+                        "type": "string",
+                        "example": "2026-01-01"
+                    },
+                    "to": {
+                        "description": "Last day of the range.",
+                        "type": "string",
+                        "example": "2026-03-31"
+                    },
+                    "time_zone": {
+                        "description": "The time zone the days were counted in.",
+                        "type": "string",
+                        "example": "Europe/Vilnius"
+                    },
+                    "document_count": {
+                        "description": "How many invoices the store issued in the range, including cancellation documents.",
+                        "type": "integer",
+                        "example": 128
+                    },
+                    "link_valid_hours": {
+                        "description": "How long the emailed download link works, in hours.",
+                        "type": "integer",
+                        "example": 48
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Miscellaneous.CustomStorefrontInstructionsResource": {
                 "properties": {
                     "instructions": {
@@ -36772,6 +37271,111 @@
                 "properties": {
                     "data": {
                         "$ref": "#/components/schemas/Ecommerce.V1.Order.OrderDetailResource"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Order.OrderDigitalEmailResource": {
+                "properties": {
+                    "email": {
+                        "description": "The address the email was sent to.",
+                        "type": "string",
+                        "example": "jane@example.com"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Order.OrderDigitalEmailResponseResource": {
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Ecommerce.V1.Order.OrderDigitalEmailResource"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Order.OrderDownloadsLinkResource": {
+                "properties": {
+                    "url": {
+                        "description": "The buyer's download page link. Anyone with it can download the order's files.",
+                        "type": "string",
+                        "example": "https://hostinger.store/downloads?order-token=eyJleHAiOjE3OTYyMDU2MDB9.4f1c"
+                    },
+                    "expires_at": {
+                        "description": "When the link stops working, one year after it was created.",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2027-12-03T13:00:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Order.OrderDownloadsLinkResponseResource": {
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Ecommerce.V1.Order.OrderDownloadsLinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Order.OrderInvoiceListResource": {
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "description": "The order's invoices, oldest first. Empty when the order has no invoice yet.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Order.OrderInvoiceResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Order.OrderInvoiceResource": {
+                "properties": {
+                    "id": {
+                        "description": "The invoice ID.",
+                        "type": "string",
+                        "example": "inv_01K4A6J01SV40DT2NJM1H4CEV8"
+                    },
+                    "type": {
+                        "description": "`sale`, or `full_cancel` for a document that cancels the invoice in `original_invoice_id`.",
+                        "type": "string",
+                        "enum": [
+                            "sale",
+                            "full_cancel"
+                        ],
+                        "example": "sale"
+                    },
+                    "number": {
+                        "description": "The invoice's position in the store's numbering series.",
+                        "type": "integer",
+                        "example": 42
+                    },
+                    "display_number": {
+                        "description": "The invoice number as printed on the document.",
+                        "type": "string",
+                        "example": "INV-2026-00042"
+                    },
+                    "original_invoice_id": {
+                        "description": "The invoice a `full_cancel` document cancels; null for a sale.",
+                        "type": "string",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "issued_at": {
+                        "description": "When the invoice was issued.",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-12T09:00:00Z"
+                    },
+                    "cancelled_at": {
+                        "description": "When the invoice was cancelled, or null.",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
                     }
                 },
                 "type": "object"
