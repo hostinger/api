@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.5.8",
+        "version": "8.6.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -5530,6 +5530,49 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/payment-methods/test": {
+            "delete": {
+                "tags": [
+                    "Ecommerce: Payments"
+                ],
+                "summary": "Disable test payment method",
+                "description": "Disable the test payment method so shoppers can no longer place orders without paying. The owner\ncan enable it again in the store admin. 404 when the store has no test payment method.",
+                "operationId": "ecommerce_disableTestPaymentMethodV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Payment.TestPaymentResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -36267,6 +36310,41 @@
                                 "description": "Display name shown to customers at checkout.",
                                 "type": "string",
                                 "example": "Cash on delivery"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "admin_url": {
+                        "description": "Admin UI deep-link to manage payment settings.",
+                        "type": "string",
+                        "example": "https://admin.example.com/store_01.../store-settings/payment-management"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Payment.TestPaymentResource": {
+                "properties": {
+                    "payment_method": {
+                        "properties": {
+                            "id": {
+                                "description": "Store payment provider ID.",
+                                "type": "string",
+                                "example": "storepp_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                            },
+                            "provider_id": {
+                                "description": "The payment provider identifier.",
+                                "type": "string",
+                                "example": "test"
+                            },
+                            "is_enabled": {
+                                "description": "Whether the payment method is shown at checkout.",
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "title": {
+                                "description": "Display name shown to customers at checkout.",
+                                "type": "string",
+                                "example": "Test payment"
                             }
                         },
                         "type": "object"

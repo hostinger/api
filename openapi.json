@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.5.8",
+        "version": "8.6.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -5612,6 +5612,49 @@
                 }
             }
         },
+        "/api/ecommerce/v1/stores/{store_id}/payment-methods/test": {
+            "delete": {
+                "tags": [
+                    "Ecommerce: Payments"
+                ],
+                "summary": "Disable test payment method",
+                "description": "Disable the test payment method so shoppers can no longer place orders without paying. The owner\ncan enable it again in the store admin. 404 when the store has no test payment method.",
+                "operationId": "ecommerce_disableTestPaymentMethodV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Payment.TestPaymentResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/ecommerce/v1/stores/{store_id}/payment-methods/manual": {
             "post": {
                 "tags": [
@@ -5708,6 +5751,135 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/payment-providers/{store_payment_provider_id}": {
+            "delete": {
+                "tags": [
+                    "Ecommerce: Payments"
+                ],
+                "summary": "Remove a payment method",
+                "description": "Remove one of the store's payment methods so shoppers can no longer pay with it. A removed gateway\nsuch as Stripe is disconnected and only the owner can reconnect it; a removed manual method loses\nits title and instructions. This cannot be undone. Removing the last method that can take money\nreturns 409; the test method never counts as one. `store_can_take_payments: false` in the response\nmeans the store can no longer take money. 502: a gateway account status could not be read, so\nnothing was removed; retry shortly. Errors return the upstream code in `message`, as\n`[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_removeAPaymentMethodV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "store_payment_provider_id",
+                        "in": "path",
+                        "description": "Payment method ID (`storepp_…`) from `connected[].id` in the payment providers list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "storepp_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.PaymentProvider.PaymentProviderDeletedResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Ecommerce: Payments"
+                ],
+                "summary": "Update a payment method",
+                "description": "Change settings on one of the store's payment methods. Send only the fields to change. `title`,\n`description` and `method_type` apply to manual methods only; `express_checkout_enabled` and\n`apple_pay_enabled` apply to Stripe only; any other mix returns 400. Switching express checkout on\nalso switches Apple Pay on, and Apple Pay cannot be on while express checkout is off (409). Apple\nPay shows only on store domains Apple has verified; sending `apple_pay_enabled: true` again\nregisters the domains in `apple_pay.inactive_domains` again. It does not switch a method on or off\nand cannot change gateway credentials or accounts. 502: Stripe could not complete the payment domain\nsetup; retry shortly. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
+                "operationId": "ecommerce_updateAPaymentMethodV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "store_payment_provider_id",
+                        "in": "path",
+                        "description": "Payment method ID (`storepp_…`) from `connected[].id` in the payment providers list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "storepp_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.PaymentProvider.UpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.PaymentProvider.PaymentProviderUpdateResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -28041,6 +28213,45 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.PaymentProvider.UpdateRequest": {
+                "description": "`title`, `description` and `method_type` apply to manual methods only; `express_checkout_enabled` and `apple_pay_enabled` apply to Stripe only. Send at least one.",
+                "properties": {
+                    "title": {
+                        "description": "The name shoppers see at checkout, such as \"Cash on delivery\".",
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "example": "Cash on delivery"
+                    },
+                    "description": {
+                        "description": "Instructions shown to shoppers who pick this method, such as bank details. Plain text or simple HTML.",
+                        "type": "string",
+                        "maxLength": 8000,
+                        "example": "Pay the courier in cash."
+                    },
+                    "method_type": {
+                        "description": "What kind of offline payment this is.",
+                        "type": "string",
+                        "enum": [
+                            "custom",
+                            "cash-on-delivery",
+                            "bank-deposit-wire-transfer"
+                        ],
+                        "example": "cash-on-delivery"
+                    },
+                    "express_checkout_enabled": {
+                        "description": "Stripe only. True shows wallet buttons such as Apple Pay and Google Pay at checkout.",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "apple_pay_enabled": {
+                        "description": "Stripe only. Offers Apple Pay among the express checkout wallets; needs express checkout on.",
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Product.ChangeProductTypeRequest": {
                 "required": [
                     "product_ids",
@@ -37517,6 +37728,41 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Payment.TestPaymentResource": {
+                "properties": {
+                    "payment_method": {
+                        "properties": {
+                            "id": {
+                                "description": "Store payment provider ID.",
+                                "type": "string",
+                                "example": "storepp_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                            },
+                            "provider_id": {
+                                "description": "The payment provider identifier.",
+                                "type": "string",
+                                "example": "test"
+                            },
+                            "is_enabled": {
+                                "description": "Whether the payment method is shown at checkout.",
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "title": {
+                                "description": "Display name shown to customers at checkout.",
+                                "type": "string",
+                                "example": "Test payment"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "admin_url": {
+                        "description": "Admin UI deep-link to manage payment settings.",
+                        "type": "string",
+                        "example": "https://admin.example.com/store_01.../store-settings/payment-management"
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.PaymentProvider.PaymentProviderConnectLinkResource": {
                 "properties": {
                     "data": {
@@ -37530,6 +37776,37 @@
                                 "description": "A deep-link into the store admin for the provider.",
                                 "type": "string",
                                 "example": "https://admin.example.com/payments/stripe"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.PaymentProvider.PaymentProviderDeletedResource": {
+                "properties": {
+                    "data": {
+                        "properties": {
+                            "id": {
+                                "description": "The ID of the removed payment method.",
+                                "type": "string"
+                            },
+                            "provider_id": {
+                                "description": "The gateway the removed method used.",
+                                "type": "string"
+                            },
+                            "title": {
+                                "description": "What shoppers saw at checkout for the removed method.",
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "deleted": {
+                                "description": "Always true.",
+                                "type": "boolean"
+                            },
+                            "store_can_take_payments": {
+                                "description": "Whether another real payment method still shows at checkout. False means the store cannot take money.",
+                                "type": "boolean"
                             }
                         },
                         "type": "object"
@@ -37624,6 +37901,144 @@
                                     },
                                     "type": "object"
                                 }
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.PaymentProvider.PaymentProviderUpdateResource": {
+                "properties": {
+                    "data": {
+                        "properties": {
+                            "payment_provider": {
+                                "description": "The payment method after the change.",
+                                "properties": {
+                                    "id": {
+                                        "description": "The store payment provider row ID.",
+                                        "type": "string",
+                                        "example": "storepp_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                                    },
+                                    "provider_id": {
+                                        "description": "The payment gateway ID, e.g. stripe or manual.",
+                                        "type": "string",
+                                        "example": "manual"
+                                    },
+                                    "title": {
+                                        "description": "What the shopper sees at checkout, or null.",
+                                        "type": "string",
+                                        "example": "Cash on delivery",
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "description": "A manual method's checkout instructions; null for gateways or when unset.",
+                                        "type": "string",
+                                        "example": "Pay the courier in cash.",
+                                        "nullable": true
+                                    },
+                                    "method_type": {
+                                        "description": "A manual method's kind; null for gateways or when unset.",
+                                        "type": "string",
+                                        "enum": [
+                                            "custom",
+                                            "cash-on-delivery",
+                                            "bank-deposit-wire-transfer"
+                                        ],
+                                        "example": "cash-on-delivery",
+                                        "nullable": true
+                                    },
+                                    "is_enabled": {
+                                        "description": "Whether the owner switched this method on.",
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "status": {
+                                        "description": "The connection status; null when it could not be checked.",
+                                        "type": "string",
+                                        "enum": [
+                                            "connected",
+                                            "restricted",
+                                            "pending",
+                                            "new",
+                                            "invalid"
+                                        ],
+                                        "example": "connected",
+                                        "nullable": true
+                                    },
+                                    "status_reason": {
+                                        "description": "Why the gateway restricted the account; null when it is not restricted.",
+                                        "type": "string",
+                                        "enum": [
+                                            "under_review",
+                                            "rejected",
+                                            "listed",
+                                            "terms_of_service",
+                                            "fraud",
+                                            "other"
+                                        ],
+                                        "example": null,
+                                        "nullable": true
+                                    },
+                                    "setup_status": {
+                                        "description": "Why setup is pending; null when not applicable or unknown. May reflect a previous check when `status_stale` is true.",
+                                        "type": "string",
+                                        "enum": [
+                                            "incomplete",
+                                            "action_required",
+                                            "pending_verification"
+                                        ],
+                                        "example": null,
+                                        "nullable": true
+                                    },
+                                    "status_confirmed_at": {
+                                        "description": "When the gateway last confirmed the account status; null if never.",
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "nullable": true
+                                    },
+                                    "status_stale": {
+                                        "description": "Whether the last confirmed status is kept because a refresh failed.",
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "shows_at_checkout": {
+                                        "description": "Whether the method shows at checkout.",
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "express_checkout_enabled": {
+                                "description": "Whether Stripe express checkout is on. Null for every other gateway.",
+                                "type": "boolean",
+                                "nullable": true
+                            },
+                            "apple_pay": {
+                                "description": "The Apple Pay result when this call changed it; null otherwise.",
+                                "properties": {
+                                    "status": {
+                                        "description": "The Apple Pay preference Stripe now holds; `unknown` when Stripe could not confirm it.",
+                                        "type": "string",
+                                        "enum": [
+                                            "on",
+                                            "off",
+                                            "unknown"
+                                        ],
+                                        "example": "on"
+                                    },
+                                    "inactive_domains": {
+                                        "description": "Store domains where Apple Pay does not show yet. Empty when it shows everywhere.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "example": "shop.example.com"
+                                        }
+                                    }
+                                },
+                                "type": "object",
+                                "nullable": true
                             }
                         },
                         "type": "object"
