@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.5.0",
+        "version": "8.5.1",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -6447,6 +6447,133 @@
                 }
             }
         },
+        "/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}/deliveries": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Webhooks"
+                ],
+                "summary": "List ecommerce webhook deliveries",
+                "description": "List an endpoint's deliveries, newest first, with their status, attempt count, latest error and\ncancellation reason. Deliveries are not ordered by event time and may repeat an event for a retry.\nUse it to see whether a receiver got an event and why a delivery failed.",
+                "operationId": "ecommerce_listEcommerceWebhookDeliveriesV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "endpoint_id",
+                        "in": "path",
+                        "description": "Webhook endpoint ID belonging to this store.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "whep_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/page"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookDeliveryCollection"
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}/deliveries/{delivery_id}": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Webhooks"
+                ],
+                "summary": "Get an ecommerce webhook delivery",
+                "description": "Return one delivery with every attempt: receiver status code, duration, the first 2048 bytes of the\nresponse and the failure code. 404 webhook_delivery_not_found. Errors return the upstream code in\n`message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_getAnEcommerceWebhookDeliveryV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "endpoint_id",
+                        "in": "path",
+                        "description": "Webhook endpoint ID belonging to this store.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "whep_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "delivery_id",
+                        "in": "path",
+                        "description": "Delivery ID from the deliveries list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "whdel_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookDeliveryDetailResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}": {
             "get": {
                 "tags": [
@@ -6551,6 +6678,59 @@
                 }
             }
         },
+        "/api/ecommerce/v1/stores/{store_id}/webhooks/events/{event_id}/payload": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Webhooks"
+                ],
+                "summary": "Get an ecommerce webhook event payload",
+                "description": "Return the full event envelope captured when the event happened, byte for byte as stored. For a truncated\ndelivery this is the full payload its pointer refers to. Never rebuilt from current product or order\nstate. Payloads are kept for 30 days after the event; reading does not extend that. 404\nwebhook_event_not_found. 410 webhook_payload_expired: the 30-day retention has ended. 503\nwebhook_payload_unavailable: retry later. Errors return the upstream code in `message`, as\n`[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_getAnEcommerceWebhookEventPayloadV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "event_id",
+                        "in": "path",
+                        "description": "Event ID (`msg_` prefix): a delivery `event_id`, or `data.event_id` in a truncated delivery body.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "msg_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookEventPayloadResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/ecommerce/v1/stores/{store_id}/webhooks": {
             "get": {
                 "tags": [
@@ -6584,6 +6764,156 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/webhooks/samples": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Webhooks"
+                ],
+                "summary": "List ecommerce webhook samples",
+                "description": "Build example events of one type from the store's newest matching orders, fulfillments or products,\nshaped exactly like real deliveries, for setting up an integration. Orders match by state:\n`order.paid` by captured or refunded payment, `order.refunded` by refunded payment,\n`order.cancelled` by cancellation, `order.fulfilled` by fulfilled, shipped or returned fulfillment\nstatus; `fulfillment.cancelled` by cancelled fulfillments; `product.deleted` by deleted products,\nwith only their ID. When nothing matches, returns one static example with this store's ID. Samples\nare unsigned and not stored: nothing is sent, no delivery history is added, and `data` is always\ncomplete.",
+                "operationId": "ecommerce_listEcommerceWebhookSamplesV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Catalog event type to sample.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "order.placed",
+                                "order.paid",
+                                "order.cancelled",
+                                "order.refunded",
+                                "order.fulfilled",
+                                "fulfillment.created",
+                                "fulfillment.updated",
+                                "fulfillment.cancelled",
+                                "product.created",
+                                "product.updated",
+                                "product.deleted"
+                            ],
+                            "example": "order.paid"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Maximum samples to return (1-10, default 3). The static example is always a single sample.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 10,
+                            "minimum": 1,
+                            "example": 3
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookSampleListResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}/test": {
+            "post": {
+                "tags": [
+                    "Ecommerce: Webhooks"
+                ],
+                "summary": "Send a test ecommerce webhook event",
+                "description": "Send one signed test event with static example content to the endpoint's saved URL and return the\nreceiver's answer with the exact payload sent. This is a real HTTP request that can trigger the\nreceiver's automation. Signed like real deliveries, with every live signing secret. Disabled\nendpoints can be tested; testing never enables an endpoint, changes its health, retries, or adds\ndelivery history. A receiver failure or timeout is reported in `test.error` with status 200. 409\ncodes: webhook_endpoint_revoked, webhook_store_inactive. 429 webhook_test_rate_limited: ten tests\nper endpoint per minute; retry after `Retry-After` seconds. 503 webhook_test_unavailable: retry\nlater. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_sendATestEcommerceWebhookEventV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "endpoint_id",
+                        "in": "path",
+                        "description": "Webhook endpoint ID belonging to this store.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "whep_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Webhook.SendTestRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookTestResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -25446,6 +25776,29 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Webhook.SendTestRequest": {
+                "properties": {
+                    "type": {
+                        "description": "Event type of the test event; any catalog type. Defaults to the endpoint's first subscribed type.",
+                        "type": "string",
+                        "enum": [
+                            "order.placed",
+                            "order.paid",
+                            "order.cancelled",
+                            "order.refunded",
+                            "order.fulfilled",
+                            "fulfillment.created",
+                            "fulfillment.updated",
+                            "fulfillment.cancelled",
+                            "product.created",
+                            "product.updated",
+                            "product.deleted"
+                        ],
+                        "example": "order.placed"
+                    }
+                },
+                "type": "object"
+            },
             "Feedback.V1.Agent.SubmitFeedbackRequest": {
                 "required": [
                     "category",
@@ -34583,6 +34936,201 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Webhook.WebhookDeliveryAttemptResource": {
+                "required": [
+                    "id",
+                    "attempt_number",
+                    "status_code",
+                    "duration_ms",
+                    "response_body",
+                    "error",
+                    "created_at"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "example": "whatt_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                    },
+                    "attempt_number": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "status_code": {
+                        "description": "Receiver HTTP status; null without a receiver response.",
+                        "type": "integer",
+                        "example": 200,
+                        "nullable": true
+                    },
+                    "duration_ms": {
+                        "type": "integer",
+                        "example": 120
+                    },
+                    "response_body": {
+                        "description": "First 2048 bytes of the receiver response; null when absent or after payload expiry.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "error": {
+                        "description": "Null when the receiver answered 2xx; otherwise the failure code.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Webhook.WebhookDeliveryCollection": {
+                "description": "Array of [`Ecommerce.V1.Webhook.WebhookDeliveryResource`](#model/ecommercev1webhookwebhookdeliveryresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookDeliveryResource"
+                }
+            },
+            "Ecommerce.V1.Webhook.WebhookDeliveryDetailResource": {
+                "required": [
+                    "delivery"
+                ],
+                "properties": {
+                    "delivery": {
+                        "description": "The delivery with every attempt in order, first attempt first.",
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookDeliveryResource"
+                            },
+                            {
+                                "properties": {
+                                    "attempts": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookDeliveryAttemptResource"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Webhook.WebhookDeliveryResource": {
+                "required": [
+                    "id",
+                    "endpoint_id",
+                    "event_id",
+                    "event_type",
+                    "event_occurred_at",
+                    "truncated",
+                    "payload_expires_at",
+                    "status",
+                    "attempt_count",
+                    "next_attempt_at",
+                    "last_error",
+                    "cancellation_reason",
+                    "cancelled_at",
+                    "completed_at",
+                    "created_at",
+                    "updated_at"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "example": "whdel_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                    },
+                    "endpoint_id": {
+                        "type": "string",
+                        "example": "whep_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                    },
+                    "event_id": {
+                        "description": "Event ID; equal to the `webhook-id` header and the envelope `id`.",
+                        "type": "string",
+                        "example": "msg_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                    },
+                    "event_type": {
+                        "type": "string",
+                        "enum": [
+                            "order.placed",
+                            "order.paid",
+                            "order.cancelled",
+                            "order.refunded",
+                            "order.fulfilled",
+                            "fulfillment.created",
+                            "fulfillment.updated",
+                            "fulfillment.cancelled",
+                            "product.created",
+                            "product.updated",
+                            "product.deleted"
+                        ],
+                        "example": "order.placed"
+                    },
+                    "event_occurred_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "truncated": {
+                        "description": "True when the delivered body was a pointer to the frozen payload; read the full payload with the event payload operation.",
+                        "type": "boolean"
+                    },
+                    "payload_expires_at": {
+                        "description": "After this time the payload and response snippets are cleared; audit metadata remains.",
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "in_flight",
+                            "retrying",
+                            "succeeded",
+                            "dead",
+                            "cancelled"
+                        ]
+                    },
+                    "attempt_count": {
+                        "type": "integer"
+                    },
+                    "next_attempt_at": {
+                        "description": "When the next attempt is due; null unless pending or retrying.",
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "last_error": {
+                        "description": "Latest attempt failure code, or `retry_window_exhausted`; null before any failure and after success. `receiver_http_<status>`: the receiver answered with that non-2xx status.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cancellation_reason": {
+                        "description": "Why the delivery stopped without being sent; a local decision, not a receiver failure.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cancelled_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "completed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Webhook.WebhookEndpointResource": {
                 "required": [
                     "id",
@@ -34691,6 +35239,89 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Webhook.WebhookEnvelopeResource": {
+                "description": "A webhook event envelope, as delivered in the request body.",
+                "required": [
+                    "id",
+                    "type",
+                    "schema_version",
+                    "occurred_at",
+                    "store_id",
+                    "ordering_key",
+                    "version",
+                    "data"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "Event ID; equal to the `webhook-id` header. Samples use the `msg_sample_` prefix.",
+                        "type": "string",
+                        "example": "msg_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "order.placed",
+                            "order.paid",
+                            "order.cancelled",
+                            "order.refunded",
+                            "order.fulfilled",
+                            "fulfillment.created",
+                            "fulfillment.updated",
+                            "fulfillment.cancelled",
+                            "product.created",
+                            "product.updated",
+                            "product.deleted"
+                        ],
+                        "example": "order.placed"
+                    },
+                    "schema_version": {
+                        "type": "string",
+                        "example": "1"
+                    },
+                    "occurred_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "store_id": {
+                        "type": "string",
+                        "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                    },
+                    "sales_channel_id": {
+                        "description": "Order and fulfillment events: the order's sales channel, or null.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "sales_channel_ids": {
+                        "description": "Product events: channels the product is visible on.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "ordering_key": {
+                        "type": "string",
+                        "example": "order:order_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                    },
+                    "version": {
+                        "type": "string",
+                        "example": "3"
+                    },
+                    "data": {
+                        "description": "The event object: `order`, `fulfillment` or `product`, keyed by its kind.",
+                        "type": "object",
+                        "additionalProperties": true
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Webhook.WebhookEventPayloadResource": {
+                "description": "The full event envelope captured when the event happened, returned byte for byte as medusa stored it.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookEnvelopeResource"
+                    }
+                ]
+            },
             "Ecommerce.V1.Webhook.WebhookListResource": {
                 "required": [
                     "endpoints"
@@ -34712,6 +35343,86 @@
                 "properties": {
                     "endpoint": {
                         "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookEndpointResource"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Webhook.WebhookSampleListResource": {
+                "required": [
+                    "samples"
+                ],
+                "properties": {
+                    "samples": {
+                        "description": "Unsigned event envelopes shaped like real deliveries, newest first, always with full `data`, returned byte for byte as medusa built them. Sample IDs have the `msg_sample_` prefix and are not stored.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Webhook.WebhookEnvelopeResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Webhook.WebhookTestResource": {
+                "required": [
+                    "test"
+                ],
+                "properties": {
+                    "test": {
+                        "description": "The test result. HTTP 200 means the test ran, not that the receiver accepted it.",
+                        "required": [
+                            "event_id",
+                            "event_type",
+                            "status_code",
+                            "duration_ms",
+                            "response_body",
+                            "error",
+                            "payload"
+                        ],
+                        "properties": {
+                            "event_id": {
+                                "description": "Test event ID (`msg_test_` prefix); equal to the `webhook-id` header.",
+                                "type": "string"
+                            },
+                            "event_type": {
+                                "type": "string",
+                                "enum": [
+                                    "order.placed",
+                                    "order.paid",
+                                    "order.cancelled",
+                                    "order.refunded",
+                                    "order.fulfilled",
+                                    "fulfillment.created",
+                                    "fulfillment.updated",
+                                    "fulfillment.cancelled",
+                                    "product.created",
+                                    "product.updated",
+                                    "product.deleted"
+                                ]
+                            },
+                            "status_code": {
+                                "description": "Receiver HTTP status; null without a receiver response.",
+                                "type": "integer",
+                                "nullable": true
+                            },
+                            "duration_ms": {
+                                "type": "integer"
+                            },
+                            "response_body": {
+                                "description": "First 2048 bytes of the receiver response; null without a receiver response.",
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "error": {
+                                "description": "Null only when the receiver answered 2xx. `receiver_http_<status>`: the receiver answered with that non-2xx status; `invocation_http_504` usually means it did not answer within 10 seconds. Treat an unknown code as a failure.",
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "payload": {
+                                "description": "The exact signed request body, as a JSON string. Not stored.",
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
                     }
                 },
                 "type": "object"
