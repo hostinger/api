@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.5.4",
+        "version": "8.5.5",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -6338,6 +6338,203 @@
                 }
             }
         },
+        "/api/ecommerce/v1/stores/{store_id}/shipping/providers": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Shipping"
+                ],
+                "summary": "List shipping providers",
+                "description": "List who can deliver a shipping rate of this store: `manual` (the store's own rate) and the carriers\navailable for the store's country, e.g. Omniva or LP Express. Pass an `id` as `provider_id` when\ncreating or updating a shipping rate. Connecting a carrier account is done in the store admin.",
+                "operationId": "ecommerce_listShippingProvidersV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Provider.ProviderListResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}/rates/{rate_id}": {
+            "patch": {
+                "tags": [
+                    "Ecommerce: Shipping"
+                ],
+                "summary": "Update a shipping rate",
+                "description": "Change a rate of a shipping zone. Omitted fields keep their value. The subtotal and weight\nconditions are replaced as a whole when any of them is sent: send every condition the rate should\nkeep, because an omitted one is removed and the rate is then offered to more carts. Amounts are in\nthe smallest currency unit, weights in grams. 400 codes: shipping_rate_provider_unavailable,\nshipping_rate_name_required (moving a carrier rate to `manual` without a name). 404:\nshipping_zone_not_found, shipping_rate_not_found. 409: shipping_rate_provider_managed (the rate\nbelongs to a provider changed only in the store admin). Errors return the upstream code in\n`message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_updateAShippingRateV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "zone_id",
+                        "in": "path",
+                        "description": "Shipping zone ID from the shipping zones list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "reg_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    },
+                    {
+                        "name": "rate_id",
+                        "in": "path",
+                        "description": "Shipping rate ID from the zone `rates` in the shipping zones list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "so_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Rate.UpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Rate.RateResponseResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}/rates": {
+            "post": {
+                "tags": [
+                    "Ecommerce: Shipping"
+                ],
+                "summary": "Create a shipping rate",
+                "description": "Add a flat shipping rate to a shipping zone. Shoppers in the zone's countries can pick it at\ncheckout. Amounts are in the smallest unit of the zone currency and weights in grams. Limit the rate\nto a cart subtotal range or a cart weight range, not both. `preselected: true` makes it the default\nand clears the default from other rates whose subtotal range overlaps. Carrier rates use a\n`provider_id` from the shipping providers list; prices calculated by a carrier at checkout are not\nsupported. 400 codes: shipping_rate_provider_unavailable. 404: shipping_zone_not_found. 409:\nshipping_rate_limit_reached (a zone holds at most 25 rates). Errors return the upstream code in\n`message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_createAShippingRateV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "zone_id",
+                        "in": "path",
+                        "description": "Shipping zone ID from the shipping zones list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "reg_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Rate.StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Rate.RateCreationResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/ecommerce/v1/stores/{store_id}/shipping": {
             "post": {
                 "tags": [
@@ -6384,6 +6581,189 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}": {
+            "patch": {
+                "tags": [
+                    "Ecommerce: Shipping"
+                ],
+                "summary": "Update a shipping zone",
+                "description": "Rename a shipping zone, replace its countries, or both; its rates stay unchanged. `countries`\nreplaces the zone's whole list: a country or province left out stops shipping through this zone, and\nshoppers there can no longer check out unless another zone covers it. Send the zone's current\ncountries with the change applied. A country or province another zone covers returns 409\nshipping_zone_country_taken and nothing changes; remove it from that zone first. Errors return the\nupstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_updateAShippingZoneV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "zone_id",
+                        "in": "path",
+                        "description": "Shipping zone ID from the shipping zones list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "reg_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Zone.UpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Zone.ZoneResponseResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/shipping/zones": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Shipping"
+                ],
+                "summary": "List shipping zones",
+                "description": "List the store's shipping zones, oldest first: the countries each ships to and its rates with price,\nsubtotal and weight conditions and default selection. Use it to see where the store ships and at\nwhat cost, and to get zone and rate IDs. A rate with a non-null `managed_by` from a provider the\nshipping providers list does not return is changed only in the store admin. Amounts are in the\nsmallest currency unit.",
+                "operationId": "ecommerce_listShippingZonesV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/page"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Zone.ZoneCollection"
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Ecommerce: Shipping"
+                ],
+                "summary": "Create a shipping zone",
+                "description": "Create a shipping zone for countries or provinces no zone of the store covers yet, with one flat\nrate at `price` charged in the store's default currency. Omit `provinces` to cover the whole\ncountry. Other zones are not changed. A country or province can belong to only one zone: one already\ncovered returns 409 shipping_zone_country_taken and nothing is created; list the shipping zones to\nsee which zone covers it. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
+                "operationId": "ecommerce_createAShippingZoneV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Zone.StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Zone.ZoneCreationResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -26241,6 +26621,122 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Shipping.Rate.StoreRequest": {
+                "required": [
+                    "amount"
+                ],
+                "properties": {
+                    "provider_id": {
+                        "description": "Who delivers: `manual` (default) for the store's own rate, or a carrier `id` from the shipping providers list.",
+                        "type": "string",
+                        "example": "manual"
+                    },
+                    "name": {
+                        "description": "Name shoppers see at checkout. Required for a `manual` rate; a carrier rate takes the carrier's name.",
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "example": "Express"
+                    },
+                    "amount": {
+                        "description": "Price in the smallest unit of the zone currency (e.g. cents). 0 is free shipping.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 500
+                    },
+                    "min_subtotal": {
+                        "description": "Offer the rate from this cart subtotal (inclusive), in the smallest currency unit. 0 or null: no minimum. Use subtotal or weight conditions, not both.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 5000,
+                        "nullable": true
+                    },
+                    "max_subtotal": {
+                        "description": "Offer the rate below this cart subtotal (exclusive), in the smallest currency unit. 0 or null: no maximum.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 20000,
+                        "nullable": true
+                    },
+                    "min_weight": {
+                        "description": "Offer the rate from this total cart weight in grams (inclusive). 0 or null: no minimum.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 1000,
+                        "nullable": true
+                    },
+                    "max_weight": {
+                        "description": "Offer the rate below this total cart weight in grams (exclusive). 0 or null: no maximum.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 5000,
+                        "nullable": true
+                    },
+                    "preselected": {
+                        "description": "Select this rate by default at checkout. Clears the default from other rates of the zone whose subtotal range overlaps.",
+                        "type": "boolean",
+                        "example": false
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Shipping.Rate.UpdateRequest": {
+                "description": "Omitted fields keep their value. Sending any of min_subtotal, max_subtotal, min_weight or max_weight replaces all of the rate's conditions: send every condition the rate should keep.",
+                "properties": {
+                    "provider_id": {
+                        "description": "Omit to keep the rate's provider. `manual` for the store's own rate, or a carrier `id` from the shipping providers list.",
+                        "type": "string",
+                        "example": "manual"
+                    },
+                    "name": {
+                        "description": "Omit to keep the name. Required when moving a carrier rate to `manual`.",
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "example": "Express"
+                    },
+                    "amount": {
+                        "description": "New price in the smallest unit of the zone currency. 0 is free shipping.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 500
+                    },
+                    "min_subtotal": {
+                        "description": "Offer the rate from this cart subtotal (inclusive), in the smallest currency unit. 0 or null: no minimum. Use subtotal or weight conditions, not both.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 5000,
+                        "nullable": true
+                    },
+                    "max_subtotal": {
+                        "description": "Offer the rate below this cart subtotal (exclusive), in the smallest currency unit. 0 or null: no maximum.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 20000,
+                        "nullable": true
+                    },
+                    "min_weight": {
+                        "description": "Offer the rate from this total cart weight in grams (inclusive). 0 or null: no minimum.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 1000,
+                        "nullable": true
+                    },
+                    "max_weight": {
+                        "description": "Offer the rate below this total cart weight in grams (exclusive). 0 or null: no maximum.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 5000,
+                        "nullable": true
+                    },
+                    "preselected": {
+                        "description": "Select this rate by default at checkout. Clears the default from other rates of the zone whose subtotal range overlaps.",
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Shipping.SetShippingRequest": {
                 "required": [
                     "price"
@@ -26251,6 +26747,80 @@
                         "type": "integer",
                         "minimum": 0,
                         "example": 500
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Shipping.Zone.StoreRequest": {
+                "required": [
+                    "name",
+                    "countries",
+                    "price"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Zone name the store owner sees in the admin.",
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "example": "Europe"
+                    },
+                    "countries": {
+                        "description": "Countries the zone ships to. A country or province can belong to only one zone of the store.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Zone.ZoneCountry"
+                        },
+                        "minItems": 1
+                    },
+                    "price": {
+                        "description": "Price of the zone's first flat rate in the smallest currency unit (e.g. cents). 0 is free shipping.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 500
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Shipping.Zone.UpdateRequest": {
+                "properties": {
+                    "name": {
+                        "description": "New zone name. Omit to keep it.",
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "example": "Europe"
+                    },
+                    "countries": {
+                        "description": "The zone's full country list. It replaces the current one: a country or province left out stops shipping through this zone. Omit to only rename.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Zone.ZoneCountry"
+                        },
+                        "minItems": 1
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Shipping.Zone.ZoneCountry": {
+                "required": [
+                    "country_code"
+                ],
+                "properties": {
+                    "country_code": {
+                        "description": "ISO 3166-1 alpha-2 country code.",
+                        "type": "string",
+                        "maxLength": 2,
+                        "minLength": 2,
+                        "example": "de"
+                    },
+                    "provinces": {
+                        "description": "ISO 3166-2 province codes, e.g. `ca-bc`. Only US, CA, AU, BR and IN take provinces; omit or send [] to cover the whole country.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "ca-bc"
+                        }
                     }
                 },
                 "type": "object"
@@ -35707,6 +36277,108 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Shipping.Provider.ProviderListResource": {
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "description": "Providers a rate of this store can use, `manual` first.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Provider.ProviderResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Shipping.Provider.ProviderResource": {
+                "properties": {
+                    "id": {
+                        "description": "Pass as `provider_id` when creating or updating a shipping rate.",
+                        "type": "string",
+                        "example": "omniva"
+                    },
+                    "name": {
+                        "description": "The provider name.",
+                        "type": "string",
+                        "example": "Omniva"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Shipping.Rate.RateCreationResource": {
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Rate.RateResource"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Shipping.Rate.RateResource": {
+                "properties": {
+                    "id": {
+                        "description": "The shipping rate ID.",
+                        "type": "string",
+                        "example": "so_01K4A6J01SV40DT2NJM1H4CEV8"
+                    },
+                    "name": {
+                        "description": "The rate name shoppers see at checkout.",
+                        "type": "string",
+                        "example": "Express"
+                    },
+                    "amount": {
+                        "description": "Price in the smallest currency unit. Null when the provider calculates it at checkout.",
+                        "type": "integer",
+                        "example": 500,
+                        "nullable": true
+                    },
+                    "min_subtotal": {
+                        "description": "The rate is offered from this cart subtotal (inclusive), in the smallest currency unit.",
+                        "type": "integer",
+                        "example": 5000,
+                        "nullable": true
+                    },
+                    "max_subtotal": {
+                        "description": "The rate is offered below this cart subtotal (exclusive), in the smallest currency unit.",
+                        "type": "integer",
+                        "example": 20000,
+                        "nullable": true
+                    },
+                    "min_weight": {
+                        "description": "The rate is offered from this total cart weight in grams (inclusive).",
+                        "type": "integer",
+                        "example": 1000,
+                        "nullable": true
+                    },
+                    "max_weight": {
+                        "description": "The rate is offered below this total cart weight in grams (exclusive).",
+                        "type": "integer",
+                        "example": 5000,
+                        "nullable": true
+                    },
+                    "preselected": {
+                        "description": "Whether checkout selects this rate by default.",
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "managed_by": {
+                        "description": "Null for a manual flat rate. Otherwise the provider that delivers the rate, e.g. `lp-express`; only providers returned by the shipping providers list can be managed here.",
+                        "type": "string",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Shipping.Rate.RateResponseResource": {
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Rate.RateResource"
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Shipping.ShippingResource": {
                 "properties": {
                     "shipping_option": {
@@ -35733,6 +36405,78 @@
                         "description": "Admin UI deep-link to manage shipping settings.",
                         "type": "string",
                         "example": "https://admin.example.com/store_01.../store-settings/shipping"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Shipping.Zone.ZoneCollection": {
+                "description": "Array of [`Ecommerce.V1.Shipping.Zone.ZoneResource`](#model/ecommercev1shippingzonezoneresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Zone.ZoneResource"
+                }
+            },
+            "Ecommerce.V1.Shipping.Zone.ZoneCreationResource": {
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Zone.ZoneResource"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Shipping.Zone.ZoneResource": {
+                "properties": {
+                    "id": {
+                        "description": "The shipping zone ID.",
+                        "type": "string",
+                        "example": "reg_01K4A6J01SV40DT2NJM1H4CEV8"
+                    },
+                    "name": {
+                        "description": "The zone name.",
+                        "type": "string",
+                        "example": "Europe"
+                    },
+                    "currency_code": {
+                        "description": "Currency the zone's rates are charged in.",
+                        "type": "string",
+                        "example": "eur"
+                    },
+                    "countries": {
+                        "description": "Countries the zone ships to.",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "country_code": {
+                                    "description": "ISO 3166-1 alpha-2 country code.",
+                                    "type": "string",
+                                    "example": "de"
+                                },
+                                "provinces": {
+                                    "description": "ISO 3166-2 province codes covered; empty for a country without provinces.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "example": "ca-bc"
+                                    }
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "rates": {
+                        "description": "The zone's shipping rates, oldest first.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Rate.RateResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Shipping.Zone.ZoneResponseResource": {
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Ecommerce.V1.Shipping.Zone.ZoneResource"
                     }
                 },
                 "type": "object"
