@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.5.5",
+        "version": "8.5.6",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -6977,6 +6977,119 @@
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     }
                 }
+            },
+            "patch": {
+                "tags": [
+                    "Ecommerce: Stores"
+                ],
+                "summary": "Update store",
+                "description": "Update a store. Only the name can be changed for now: it is trimmed and must be 1-255 characters;\nno other store field changes. To change the legal company name or contact details, update the store\ndetails instead. Plans are managed in hPanel only.",
+                "operationId": "ecommerce_updateStoreV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Store.UpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Store.StoreUpdateResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/details": {
+            "patch": {
+                "tags": [
+                    "Ecommerce: Stores"
+                ],
+                "summary": "Update store settings",
+                "description": "Change the store's legal company name, contact email, language, business address, invoice logo or\nmeasurement system. Send at least one field; omitted fields keep their values. In `company_address`\nonly the sent fields change, and null clears one. The store name (rename the store instead) and the\nstore country cannot be changed here. The contact email receives order notifications and is shown to\nshoppers. Returns the store details after the change. 400: the logo is not an image on the store\nCDN, the email is refused, or the store has no contact email yet and none was sent. 403: delegated\naccess cannot change store details. Errors return the upstream code in `message`, as\n`[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_updateStoreSettingsV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Store.DetailsUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Store.StoreDetailsResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
             }
         },
         "/api/ecommerce/v1/stores": {
@@ -7092,6 +7205,156 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/quick-link/social-profiles": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Stores"
+                ],
+                "summary": "Get Quick Link social profiles",
+                "description": "Get the public Facebook, Instagram and TikTok profile URLs shown on the store's Quick Link page.\n`social_profiles` is null when the store has no Quick Link.",
+                "operationId": "ecommerce_getQuickLinkSocialProfilesV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Store.SocialProfilesResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Ecommerce: Stores"
+                ],
+                "summary": "Update Quick Link social profiles",
+                "description": "Add, change or clear the Facebook, Instagram and TikTok links on the store's Quick Link page. Send a\nfull HTTP or HTTPS profile URL, or null to remove a link; omitted networks keep their links. Returns\nall three saved values. 403: the store has no Quick Link, or delegated access cannot change store\ndetails.",
+                "operationId": "ecommerce_updateQuickLinkSocialProfilesV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Store.SocialProfileUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Store.SocialProfilesResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/tax-model": {
+            "patch": {
+                "tags": [
+                    "Ecommerce: Stores"
+                ],
+                "summary": "Set store tax model",
+                "description": "Set how the store collects tax: `included_in_product_price` (the shopper pays the product price and\nthe tax is part of it) or `calculated_on_top` (tax is added as a separate line at checkout). It\napplies to the rates of the store's tax regions; shoppers outside every region pay no tax either\nway. Open checkouts pick up the change when their items, address, discounts or shipping change;\nplaced orders keep their totals. Returns the store details after the change. 403: delegated access\ncannot change the tax model.",
+                "operationId": "ecommerce_setStoreTaxModelV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Store.TaxModelUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Store.StoreDetailsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -27882,6 +28145,106 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Store.DetailsUpdateRequest": {
+                "properties": {
+                    "company_name": {
+                        "description": "Legal company name printed on invoices.",
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "example": "My Company"
+                    },
+                    "company_email": {
+                        "description": "Store contact email. Order notifications go to it and shoppers see it.",
+                        "type": "string",
+                        "example": "owner@example.com"
+                    },
+                    "language": {
+                        "description": "Store language: a code as returned (e.g. `EN`, `SA`) or a lowercase ISO 639-1 code, e.g. `ar` (Arabic, saved as `SA`).",
+                        "type": "string",
+                        "example": "en"
+                    },
+                    "company_address": {
+                        "description": "Business address fields to change; omitted fields keep their values, null clears one. The country cannot be changed.",
+                        "properties": {
+                            "address_1": {
+                                "type": "string",
+                                "maxLength": 255,
+                                "example": "1 Main St",
+                                "nullable": true
+                            },
+                            "city": {
+                                "type": "string",
+                                "maxLength": 255,
+                                "example": "Vilnius",
+                                "nullable": true
+                            },
+                            "province_code": {
+                                "type": "string",
+                                "maxLength": 255,
+                                "example": null,
+                                "nullable": true
+                            },
+                            "postal_code": {
+                                "type": "string",
+                                "maxLength": 255,
+                                "example": "01100",
+                                "nullable": true
+                            },
+                            "phone": {
+                                "type": "string",
+                                "maxLength": 255,
+                                "example": "+37060000000",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "invoice_logo_url": {
+                        "description": "Logo URL: an https image already on the store CDN. Send null or an empty string to remove the logo.",
+                        "type": "string",
+                        "maxLength": 250,
+                        "example": null,
+                        "nullable": true
+                    },
+                    "measurement_system": {
+                        "description": "Unit system for product weights and dimensions.",
+                        "type": "string",
+                        "enum": [
+                            "metric",
+                            "imperial"
+                        ],
+                        "example": "metric"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Store.SocialProfileUpdateRequest": {
+                "properties": {
+                    "facebook": {
+                        "description": "Full profile URL, or null to remove the link.",
+                        "type": "string",
+                        "maxLength": 2048,
+                        "example": "https://www.facebook.com/myshop",
+                        "nullable": true
+                    },
+                    "instagram": {
+                        "description": "Full profile URL, or null to remove the link.",
+                        "type": "string",
+                        "maxLength": 2048,
+                        "example": "https://www.instagram.com/myshop",
+                        "nullable": true
+                    },
+                    "tiktok": {
+                        "description": "Full profile URL, or null to remove the link.",
+                        "type": "string",
+                        "maxLength": 2048,
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Store.StoreRequest": {
                 "properties": {
                     "name": {
@@ -27930,6 +28293,37 @@
                             }
                         },
                         "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Store.TaxModelUpdateRequest": {
+                "required": [
+                    "tax_model"
+                ],
+                "properties": {
+                    "tax_model": {
+                        "description": "`included_in_product_price`: the tax is part of the product price. `calculated_on_top`: tax is added as a separate line at checkout.",
+                        "type": "string",
+                        "enum": [
+                            "included_in_product_price",
+                            "calculated_on_top"
+                        ],
+                        "example": "included_in_product_price"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Store.UpdateRequest": {
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "example": "My Store"
                     }
                 },
                 "type": "object"
@@ -37643,6 +38037,33 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Store.SocialProfilesResource": {
+                "properties": {
+                    "social_profiles": {
+                        "description": "Null when the store has no Quick Link.",
+                        "properties": {
+                            "facebook": {
+                                "type": "string",
+                                "example": "https://www.facebook.com/myshop",
+                                "nullable": true
+                            },
+                            "instagram": {
+                                "type": "string",
+                                "example": "https://www.instagram.com/myshop",
+                                "nullable": true
+                            },
+                            "tiktok": {
+                                "type": "string",
+                                "example": null,
+                                "nullable": true
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Store.StoreCollection": {
                 "description": "Array of [`Ecommerce.V1.Store.StoreResource`](#model/ecommercev1storestoreresource)",
                 "type": "array",
@@ -37733,6 +38154,112 @@
                         "description": "Always true when the store was soft-deleted.",
                         "type": "boolean",
                         "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Store.StoreDetailsResource": {
+                "properties": {
+                    "store": {
+                        "properties": {
+                            "id": {
+                                "description": "Store ID",
+                                "type": "string",
+                                "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                            },
+                            "company_name": {
+                                "description": "Legal company name printed on invoices.",
+                                "type": "string",
+                                "example": "My Company",
+                                "nullable": true
+                            },
+                            "company_email": {
+                                "description": "Store contact email.",
+                                "type": "string",
+                                "example": "owner@example.com",
+                                "nullable": true
+                            },
+                            "language": {
+                                "description": "Store language code.",
+                                "type": "string",
+                                "example": "EN",
+                                "nullable": true
+                            },
+                            "company_address": {
+                                "description": "Business address.",
+                                "properties": {
+                                    "address_1": {
+                                        "type": "string",
+                                        "example": "1 Main St",
+                                        "nullable": true
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Vilnius",
+                                        "nullable": true
+                                    },
+                                    "province_code": {
+                                        "type": "string",
+                                        "example": null,
+                                        "nullable": true
+                                    },
+                                    "postal_code": {
+                                        "type": "string",
+                                        "example": "01100",
+                                        "nullable": true
+                                    },
+                                    "country_code": {
+                                        "description": "Lowercase ISO 3166-1 alpha-2 code of the store country.",
+                                        "type": "string",
+                                        "example": "lt",
+                                        "nullable": true
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+37060000000",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object",
+                                "nullable": true
+                            },
+                            "invoice_logo_url": {
+                                "description": "Logo URL, or null when the store has none.",
+                                "type": "string",
+                                "example": null,
+                                "nullable": true
+                            },
+                            "measurement_system": {
+                                "description": "Unit system for product weights and dimensions.",
+                                "type": "string",
+                                "enum": [
+                                    "metric",
+                                    "imperial"
+                                ],
+                                "example": "metric",
+                                "nullable": true
+                            },
+                            "tax_model": {
+                                "description": "Whether prices include tax or tax is added at checkout.",
+                                "type": "string",
+                                "enum": [
+                                    "included_in_product_price",
+                                    "calculated_on_top"
+                                ],
+                                "example": "included_in_product_price",
+                                "nullable": true
+                            },
+                            "logo_generation_status": {
+                                "description": "`generating` while a logo is being made for the store; saving a new logo sets `idle`.",
+                                "type": "string",
+                                "enum": [
+                                    "generating",
+                                    "idle"
+                                ],
+                                "example": "idle"
+                            }
+                        },
+                        "type": "object"
                     }
                 },
                 "type": "object"
@@ -37842,6 +38369,14 @@
                         "type": "string",
                         "example": "My Company",
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Store.StoreUpdateResource": {
+                "properties": {
+                    "store": {
+                        "$ref": "#/components/schemas/Ecommerce.V1.Store.StoreResource"
                     }
                 },
                 "type": "object"
