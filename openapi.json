@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.7.0",
+        "version": "8.7.1",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -10902,7 +10902,7 @@
                         "$ref": "#/components/parameters/per_page"
                     },
                     {
-                        "$ref": "#/components/parameters/domain_filter"
+                        "$ref": "#/components/parameters/database_domain"
                     },
                     {
                         "$ref": "#/components/parameters/database_is_assigned"
@@ -25431,11 +25431,11 @@
                     "WordPress: Plugins"
                 ],
                 "summary": "Check if WooCommerce is installed",
-                "description": "Check whether WooCommerce is installed on any WordPress installation of a\ndomain. Optionally filter by domain to scope the check.",
+                "description": "Check whether WooCommerce is installed on any of your WordPress installations,\nor only on the one at the given domain.",
                 "operationId": "hosting_checkIfWooCommerceIsInstalledV1",
                 "parameters": [
                     {
-                        "$ref": "#/components/parameters/domain_filter"
+                        "$ref": "#/components/parameters/woocommerce_domain"
                     }
                 ],
                 "responses": {
@@ -51521,6 +51521,17 @@
                     "example": "cron_abc123"
                 }
             },
+            "database_domain": {
+                "name": "domain",
+                "in": "query",
+                "description": "Return databases assigned to this domain or one of its subdomains or parked domains\n(exact domain match, not substring).\nUnassigned databases are included too unless is_assigned is true.",
+                "required": false,
+                "schema": {
+                    "type": "string",
+                    "example": "example.com",
+                    "nullable": true
+                }
+            },
             "database_is_assigned": {
                 "name": "is_assigned",
                 "in": "query",
@@ -52815,6 +52826,18 @@
                     "type": "string",
                     "pattern": "^[0-9]+$",
                     "example": "1232456789"
+                }
+            },
+            "woocommerce_domain": {
+                "name": "domain",
+                "in": "query",
+                "description": "Domain of the WordPress installation to check (exact match, not substring).\nOmit to check all installations.",
+                "required": false,
+                "schema": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "example.com",
+                    "nullable": true
                 }
             }
         },
