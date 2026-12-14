@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.5.3",
+        "version": "8.5.4",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -5517,6 +5517,71 @@
                 }
             }
         },
+        "/api/ecommerce/v1/stores/{store_id}/products/change-type": {
+            "post": {
+                "tags": [
+                    "Ecommerce: Products"
+                ],
+                "summary": "Change product type",
+                "description": "Change existing products between physical, service and digital, keeping their ID, name, description,\nmedia, prices and links. Changes all listed products or none: if any is blocked (more than one\nvariant to digital, a free price to physical or service) nothing changes and 400\nproduct_type_change_blocked is returned; preview the change first to see the reasons per product.\nProducts leave sales channels that do not sell the new type, and a product turning digital without a\nfile becomes Inactive. Booking, subscription, print on demand, gift card and donation products are\nnot supported. 402 product_type_not_allowed: the store's plan does not allow the type. 409\nproduct_type_change_conflict: a product changed type at the same time; retry. Errors return the\nupstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_changeProductTypeV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Product.ChangeProductTypeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Product.ProductTypeChangeResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "402": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/ecommerce/v1/stores/{store_id}/products/{product_id}/images/upload-url": {
             "post": {
                 "tags": [
@@ -5731,6 +5796,49 @@
                 }
             }
         },
+        "/api/ecommerce/v1/stores/{store_id}/products/export-url": {
+            "post": {
+                "tags": [
+                    "Ecommerce: Products"
+                ],
+                "summary": "Create product export link",
+                "description": "Create a download link for a CSV of every product in the store, in any status or type, with one row\nper variant, for a backup, a spreadsheet copy or moving the catalogue elsewhere. The export always\ncovers the whole store and cannot be filtered; editing the file changes nothing in the store. The\nlink works for 15 minutes and at most 3 downloads. 429 product_export_cooldown: an export link was\ncreated moments ago or an export is downloading; try again later instead of retrying in a loop.\nErrors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_createProductExportLinkV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Product.ProductExportUrlResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/ecommerce/v1/stores/{store_id}/products": {
             "get": {
                 "tags": [
@@ -5885,6 +5993,121 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/products/change-type/preview": {
+            "post": {
+                "tags": [
+                    "Ecommerce: Products"
+                ],
+                "summary": "Preview product type change",
+                "description": "Show, without changing anything, what changing products between physical, service and digital would\ndo: which are blocked and why, which become Inactive, which sales channels they leave and which data\nstays stored but unused. Call it before changing the type. Booking, subscription, print on demand,\ngift card and donation products are not supported. 402 product_type_not_allowed: the store's plan\ndoes not allow the type. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
+                "operationId": "ecommerce_previewProductTypeChangeV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Product.ChangeProductTypeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Product.ProductTypeChangePreviewResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "402": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/products/orders/batch": {
+            "post": {
+                "tags": [
+                    "Ecommerce: Products"
+                ],
+                "summary": "Sort all products",
+                "description": "Set how the store's All products list (the whole catalogue, not one category) is ordered: `sort`\npicks a sort (title, price, inventory, date added or bestsellers) or `custom` for the hand-arranged\norder, and `moves` place products right after another one. Choosing a sort keeps the hand-arranged\norder, so `custom` brings it back. `moves` act on the order currently shown (the sent `sort`, else\nthe store's sort, else the hand-arranged order), save the result as the new hand-arranged order and\nswitch the list to `custom`. Returns the sort now in effect.",
+                "operationId": "ecommerce_sortAllProductsV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Product.SortProductsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Product.ProductsSortResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -25663,6 +25886,35 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Product.ChangeProductTypeRequest": {
+                "required": [
+                    "product_ids",
+                    "type"
+                ],
+                "properties": {
+                    "product_ids": {
+                        "description": "The products to change, up to 10000.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "prod_01HZF0SYWHW3DK1XAD49P99D4S"
+                        },
+                        "maxItems": 10000,
+                        "minItems": 1
+                    },
+                    "type": {
+                        "description": "The type to change the products to.",
+                        "type": "string",
+                        "enum": [
+                            "physical",
+                            "service",
+                            "digital"
+                        ],
+                        "example": "digital"
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Product.CreateDigitalProductRequest": {
                 "required": [
                     "name",
@@ -25766,6 +26018,55 @@
                             }
                         },
                         "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Product.SortProductsRequest": {
+                "description": "Send `sort`, `moves` or both.",
+                "properties": {
+                    "sort": {
+                        "description": "Sort as `<field>-<asc|desc>`; bestsellers counts units sold in the last 90 days. The hand-arranged order is kept, and `custom` shows it again.",
+                        "type": "string",
+                        "enum": [
+                            "custom",
+                            "bestsellers-desc",
+                            "title-asc",
+                            "title-desc",
+                            "price-asc",
+                            "price-desc",
+                            "inventory-asc",
+                            "inventory-desc",
+                            "created-desc",
+                            "created-asc"
+                        ],
+                        "example": "title-asc"
+                    },
+                    "moves": {
+                        "description": "Up to 1000 moves, applied in request order to the order currently shown. Moves save the result as the hand-arranged order and switch the list to `custom`. IDs not in the list are ignored.",
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "id",
+                                "after_id"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "description": "Product to move.",
+                                    "type": "string",
+                                    "example": "prod_01K4A6J01SV40DT2NJM1H4CEV8"
+                                },
+                                "after_id": {
+                                    "description": "Product to place it right after; null moves it to the start, an ID not in the list to the end.",
+                                    "type": "string",
+                                    "example": null,
+                                    "nullable": true
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "maxItems": 1000,
+                        "minItems": 1
                     }
                 },
                 "type": "object"
@@ -34837,6 +35138,27 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Product.ProductExportUrlResource": {
+                "properties": {
+                    "download_url": {
+                        "description": "Downloads the CSV without signing in, until `expires_at` and at most 3 times.",
+                        "type": "string",
+                        "example": "https://example.com/public/products/export?token=eyJhbGciOiJIUzI1NiJ9.e30.abc"
+                    },
+                    "expires_at": {
+                        "description": "When `download_url` stops working, 15 minutes after it was created.",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-16T10:15:00Z"
+                    },
+                    "product_count": {
+                        "description": "How many products the file holds, counted when the link was created.",
+                        "type": "integer",
+                        "example": 42
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Product.ProductImageUploadResource": {
                 "properties": {
                     "url": {
@@ -35056,6 +35378,159 @@
                 "properties": {
                     "data": {
                         "$ref": "#/components/schemas/Ecommerce.V1.Product.ProductResource"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Product.ProductTypeChangePreviewResource": {
+                "properties": {
+                    "type": {
+                        "description": "The requested type.",
+                        "type": "string",
+                        "enum": [
+                            "physical",
+                            "service",
+                            "digital"
+                        ],
+                        "example": "digital"
+                    },
+                    "products": {
+                        "description": "What the change would do to each product.",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "description": "The product ID.",
+                                    "type": "string"
+                                },
+                                "title": {
+                                    "description": "The product name.",
+                                    "type": "string"
+                                },
+                                "current_type": {
+                                    "description": "The type now.",
+                                    "type": "string"
+                                },
+                                "outcome": {
+                                    "description": "`convert` changes it, `unchanged` already has the type, `blocked` stops the whole change.",
+                                    "type": "string",
+                                    "enum": [
+                                        "convert",
+                                        "unchanged",
+                                        "blocked"
+                                    ]
+                                },
+                                "blocked_reasons": {
+                                    "description": "`multiple_variants`: reduce it to one variant before it can be digital. `free_price`: give it a price before it can be physical or service. `unsupported_current_type`: its type cannot be changed.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "unsupported_current_type",
+                                            "multiple_variants",
+                                            "free_price"
+                                        ]
+                                    }
+                                },
+                                "becomes_draft": {
+                                    "description": "It becomes Inactive because it turns digital without a file.",
+                                    "type": "boolean"
+                                },
+                                "removed_sales_channels": {
+                                    "description": "Sales channels it leaves because they do not sell the new type.",
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "type": "string"
+                                            },
+                                            "type": {
+                                                "type": "string"
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "retained_unused_data": {
+                                    "description": "Data kept but no longer used: `shipping_details` (stock, weight, SKU) or `digital_files`.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "shipping_details",
+                                            "digital_files"
+                                        ]
+                                    }
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Product.ProductTypeChangeResource": {
+                "properties": {
+                    "type": {
+                        "description": "The requested type.",
+                        "type": "string",
+                        "enum": [
+                            "physical",
+                            "service",
+                            "digital"
+                        ],
+                        "example": "digital"
+                    },
+                    "products": {
+                        "description": "Each product after the change.",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "description": "The product ID.",
+                                    "type": "string"
+                                },
+                                "type": {
+                                    "description": "The type now.",
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "description": "The status now; `draft` means Inactive.",
+                                    "type": "string"
+                                },
+                                "changed": {
+                                    "description": "False when it already had the type.",
+                                    "type": "boolean"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Product.ProductsSortResource": {
+                "properties": {
+                    "products_sort": {
+                        "description": "The sort now in effect; null means the hand-arranged (custom) order.",
+                        "type": "string",
+                        "enum": [
+                            "bestsellers-desc",
+                            "title-asc",
+                            "title-desc",
+                            "price-asc",
+                            "price-desc",
+                            "inventory-asc",
+                            "inventory-desc",
+                            "created-desc",
+                            "created-asc"
+                        ],
+                        "example": "title-asc",
+                        "nullable": true
                     }
                 },
                 "type": "object"
