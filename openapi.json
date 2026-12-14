@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.4.2",
+        "version": "8.5.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -11670,6 +11670,120 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/accounts/{username}/ssh/disable": {
+            "post": {
+                "tags": [
+                    "Hosting: SSH"
+                ],
+                "summary": "Disable SSH access",
+                "description": "Turns off SSH access for the hosting account. SSH and SFTP logins to the account and\nrunning commands on it stop working until SSH is turned on again. Confirm with the user\nbefore calling it, because their own SSH and SFTP connections stop working too.\n\nCheck `Get SSH access status` first and skip the call when SSH is already off: a repeated\ncall succeeds and applies the setting again. Turning SSH off closes an open terminal in\nhPanel.\n\nReturns 422 on free trial plans and for demo accounts. Returns 404 when the hosting account\ndoes not exist or does not belong to the customer. Enabling and disabling share one limit\nof 10 calls per minute per API client (429 above that).",
+                "operationId": "hosting_disableSSHAccessV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success empty response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/accounts/{username}/ssh/enable": {
+            "post": {
+                "tags": [
+                    "Hosting: SSH"
+                ],
+                "summary": "Enable SSH access",
+                "description": "Turns on SSH access for the hosting account. It allows SSH and SFTP logins to the account\nfrom the internet and running commands on it, and it stays on until it is turned off with\n`Disable SSH access` or in hPanel. Confirm with the user before calling it.\n\nCheck `Get SSH access status` first and skip the call when SSH is already on: a repeated\ncall succeeds and applies the setting again. Turning SSH on closes an open terminal in\nhPanel.\n\nReturns 422 when the hosting plan has no SSH access, on free trial plans, when the account\nis disabled and for demo accounts. Returns 404 when the hosting account does not exist or\ndoes not belong to the customer. Enabling and disabling share one limit of 10 calls per\nminute per API client (429 above that).",
+                "operationId": "hosting_enableSSHAccessV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success empty response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/accounts/{username}/ssh/status": {
+            "get": {
+                "tags": [
+                    "Hosting: SSH"
+                ],
+                "summary": "Get SSH access status",
+                "description": "Returns whether SSH access is turned on for the hosting account. While it is off, SSH and\nSFTP logins to the account and running commands on it do not work.\n\nUse `Enable SSH access` and `Disable SSH access` to change it. Returns 404 when the hosting\naccount does not exist or does not belong to the customer.",
+                "operationId": "hosting_getSSHAccessStatusV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hosting.V1.Ssh.SshStatusResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -39529,6 +39643,19 @@
                 },
                 "type": "object"
             },
+            "Hosting.V1.Ssh.SshStatusResource": {
+                "required": [
+                    "is_enabled"
+                ],
+                "properties": {
+                    "is_enabled": {
+                        "description": "Whether SSH access is turned on for the hosting account",
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
             "Hosting.V1.Ssl.SslStatusResource": {
                 "required": [
                     "status",
@@ -48306,6 +48433,12 @@
             "x-parent": "Hosting"
         },
         {
+            "name": "Hosting: SSH",
+            "description": "Manage SSH access for hosting accounts. This category includes\nendpoints for checking SSH access and turning it on and off.",
+            "x-displayName": "SSH",
+            "x-parent": "Hosting"
+        },
+        {
             "name": "Hosting: SSL",
             "description": "Hosting: SSL",
             "x-displayName": "SSL",
@@ -48838,6 +48971,7 @@
                 "Hosting: PocketBase",
                 "Hosting: Redirects",
                 "Hosting: Service Notices",
+                "Hosting: SSH",
                 "Hosting: SSL",
                 "Hosting: Websites"
             ]
