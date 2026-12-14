@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.5.2",
+        "version": "8.5.3",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -5384,6 +5384,173 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/integrations/printful/connection": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Integrations"
+                ],
+                "summary": "Get Printful connection",
+                "description": "Report whether the store is connected to Printful (print on demand) and the product sync status of\neach connection. Printful cannot be connected through the API: when `connected` is false, or a\nconnection has `requires_reauth` true, send the owner `admin_url` to connect or reconnect it in the\nstore admin, then call this again to confirm. Call it after starting a Printful product sync to see\nwhen the sync finished.",
+                "operationId": "ecommerce_getPrintfulConnectionV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Printful.PrintfulConnectionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Ecommerce: Integrations"
+                ],
+                "summary": "Disconnect Printful",
+                "description": "Disconnect Printful from the store and permanently delete the store's Printful products, so shoppers\ncan no longer buy them. Orders already placed are kept. Reconnecting in the store admin and syncing\nbrings back only the products that still exist in Printful. Succeeds with `connected: false` also\nwhen the store was not connected. 403: delegated access cannot disconnect Printful.",
+                "operationId": "ecommerce_disconnectPrintfulV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Printful.PrintfulDisconnectResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/integrations/printful/product-suggestions": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Integrations"
+                ],
+                "summary": "List Printful product suggestions",
+                "description": "List up to three of Printful's bestselling catalog products, one per category, with their image,\ncolors and sizes. The list is empty when the store has not connected Printful or Printful cannot be\nreached. Products cannot be designed or added through the API: the owner designs them in Printful,\nthen a Printful product sync brings them into the store.",
+                "operationId": "ecommerce_listPrintfulProductSuggestionsV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Printful.PrintfulProductSuggestionListResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/integrations/printful/sync": {
+            "post": {
+                "tags": [
+                    "Ecommerce: Integrations"
+                ],
+                "summary": "Sync products from Printful",
+                "description": "Start a background sync of the products Printful still lists for the store. New products are added\nas active until the store reaches its plan's product limit (the rest are skipped), and are skipped\naltogether when the plan does not allow print-on-demand products. Changed products are updated, and\nvariants removed from a listed product are deleted (the product too once no variants are left). It\nreturns at once; get the Printful connection to see when it finished. 400 `printful_not_connected`:\nPrintful is not connected. 400 `printful_reauth_required`: Printful rejected the connection; send\nthe owner `admin_url` from the Printful connection to reconnect it. 409 `printful_sync_in_progress`:\na sync is already running. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
+                "operationId": "ecommerce_syncProductsFromPrintfulV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Printful.PrintfulSyncResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -35468,6 +35635,162 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Printful.PrintfulConnectionResource": {
+                "properties": {
+                    "connected": {
+                        "description": "Whether the store has at least one Printful connection.",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "connections": {
+                        "description": "The store's Printful connections; empty when not connected.",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "description": "The Printful connection ID.",
+                                    "type": "string",
+                                    "example": "pfconn_01K4A6J01SV40DT2NJM1H4CEV8"
+                                },
+                                "printful_store_name": {
+                                    "description": "The name of the connected store in Printful.",
+                                    "type": "string",
+                                    "example": "My Print Shop"
+                                },
+                                "sync_status": {
+                                    "description": "`idle`: never synced. `in_progress`: a sync is running. `synced`: the last sync finished. `failed`: the last sync stopped; start a sync again.",
+                                    "type": "string",
+                                    "enum": [
+                                        "idle",
+                                        "in_progress",
+                                        "synced",
+                                        "failed"
+                                    ],
+                                    "example": "synced"
+                                },
+                                "last_synced_at": {
+                                    "description": "When the last sync finished; null if it never finished.",
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "example": "2026-11-04T09:00:00.000Z",
+                                    "nullable": true
+                                },
+                                "requires_reauth": {
+                                    "description": "Whether Printful rejected the connection: product syncs and new Printful orders fail until the owner reconnects Printful at `admin_url`. Products and orders are kept meanwhile.",
+                                    "type": "boolean",
+                                    "example": false
+                                },
+                                "reauth_reason": {
+                                    "description": "Why Printful rejected the connection; null unless `requires_reauth` is true. `refresh_token_invalid`: Printful revoked the authorization. `store_not_found`: the Printful store was removed or is no longer valid.",
+                                    "type": "string",
+                                    "enum": [
+                                        "refresh_token_invalid",
+                                        "store_not_found"
+                                    ],
+                                    "example": null,
+                                    "nullable": true
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "admin_url": {
+                        "description": "The store's Printful page in the store admin, where the owner connects or disconnects Printful. Relay it as a link to open.",
+                        "type": "string",
+                        "example": "https://example.com/admin/store/store_01K4A6J01SV40DT2NJM1H4CEV8/integrations/print-on-demand"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Printful.PrintfulDisconnectResource": {
+                "properties": {
+                    "connected": {
+                        "description": "Always false after the call.",
+                        "type": "boolean",
+                        "example": false
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Printful.PrintfulProductSuggestionListResource": {
+                "properties": {
+                    "products": {
+                        "description": "The suggested Printful catalog products.",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "description": "The Printful catalog product ID.",
+                                    "type": "integer",
+                                    "example": 360
+                                },
+                                "title": {
+                                    "description": "The product title in Printful.",
+                                    "type": "string",
+                                    "example": "Women's Relaxed T-Shirt | Bella + Canvas 6400"
+                                },
+                                "url": {
+                                    "description": "Where the owner designs this product in Printful; null when no link is known.",
+                                    "type": "string",
+                                    "example": null,
+                                    "nullable": true
+                                },
+                                "image": {
+                                    "description": "The product image URL.",
+                                    "type": "string",
+                                    "example": "https://files.cdn.printful.com/o/upload/product-catalog-img/example.jpg"
+                                },
+                                "colors": {
+                                    "description": "The colors the product comes in.",
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "code": {
+                                                "description": "Hex code.",
+                                                "type": "string",
+                                                "example": "#ffffff"
+                                            },
+                                            "name": {
+                                                "description": "Color name.",
+                                                "type": "string",
+                                                "example": "White"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "sizes": {
+                                    "description": "The sizes the product comes in.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "example": [
+                                        "S",
+                                        "M",
+                                        "L"
+                                    ]
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Printful.PrintfulSyncResource": {
+                "properties": {
+                    "sync_status": {
+                        "description": "The sync status right after starting.",
+                        "type": "string",
+                        "enum": [
+                            "in_progress"
+                        ],
+                        "example": "in_progress"
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Product.ProductCollection": {
                 "description": "Array of [`Ecommerce.V1.Product.ProductResource`](#model/ecommercev1productproductresource)",
                 "type": "array",
@@ -50151,6 +50474,12 @@
             "x-parent": "Ecommerce"
         },
         {
+            "name": "Ecommerce: Integrations",
+            "description": "Ecommerce: Integrations",
+            "x-displayName": "Integrations",
+            "x-parent": "Ecommerce"
+        },
+        {
             "name": "Ecommerce: Miscellaneous",
             "description": "Ecommerce: Miscellaneous",
             "x-displayName": "Miscellaneous",
@@ -50356,6 +50685,7 @@
                 "Ecommerce: Taxes",
                 "Ecommerce: Payments",
                 "Ecommerce: Webhooks",
+                "Ecommerce: Integrations",
                 "Ecommerce: Miscellaneous"
             ]
         },
