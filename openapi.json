@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.5.1",
+        "version": "8.5.2",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -6195,6 +6195,344 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/tax-regions/countries": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Taxes"
+                ],
+                "summary": "List tax region countries",
+                "description": "List the countries a tax region can contain, each with the province codes to send for it. For a\ncountry with a non-empty `provinces` list send the province codes the region covers; otherwise send\n`provinces: []`. The list does not exclude countries another region already covers.",
+                "operationId": "ecommerce_listTaxRegionCountriesV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionCountryListResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/tax-regions/{tax_region_id}": {
+            "delete": {
+                "tags": [
+                    "Ecommerce: Taxes"
+                ],
+                "summary": "Delete a tax region",
+                "description": "Delete a tax region and its rate; it cannot be restored. Open checkouts from its countries stop\nbeing taxed until another region covers them. Placed orders keep their tax.",
+                "operationId": "ecommerce_deleteATaxRegionV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "tax_region_id",
+                        "in": "path",
+                        "description": "Tax region ID from the tax regions list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "txreg_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Ecommerce: Taxes"
+                ],
+                "summary": "Update a tax region",
+                "description": "Rename a tax region and replace its countries. `countries` replaces the saved list: a country or\nprovince left out is removed from the region and its shoppers stop paying tax until another region\ncovers it. Read the region first and send its full list with the change applied. The region's tax\nrate is kept. Errors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_updateATaxRegionV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "tax_region_id",
+                        "in": "path",
+                        "description": "Tax region ID from the tax regions list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "txreg_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Tax.UpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionResponseResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/tax-regions": {
+            "get": {
+                "tags": [
+                    "Ecommerce: Taxes"
+                ],
+                "summary": "List tax regions",
+                "description": "List all of the store's tax regions. A tax region is a named group of countries, or of provinces\nsuch as `us-ca`, that share one tax rate; a shopper is taxed by the region covering their billing\ncountry, and shoppers outside every region pay no tax. Each region returns its countries and\n`tax_rates` (empty when no rate is set). A country or province belongs to at most one region.",
+                "operationId": "ecommerce_listTaxRegionsV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionListResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Ecommerce: Taxes"
+                ],
+                "summary": "Create a tax region",
+                "description": "Create a tax region for countries no other region of the store covers, with codes from the tax\nregion countries list. The region charges no tax until its rate is set. 400: a country not allowed\nin tax regions (tax_region_country_not_allowed), or a country or province already in another region.\nErrors return the upstream code in `message`, as `[Ecommerce:<code>] <reason>`.",
+                "operationId": "ecommerce_createATaxRegionV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Tax.StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionCreationResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/ecommerce/v1/stores/{store_id}/tax-regions/{tax_region_id}/tax-rate": {
+            "put": {
+                "tags": [
+                    "Ecommerce: Taxes"
+                ],
+                "summary": "Set a tax region rate",
+                "description": "Set the rate shoppers from a tax region pay. A region has one rate: this creates it when the region\nhas none and otherwise replaces its code and rate. Open checkouts pick up the new rate when their\nitems, address, discounts or shipping change; placed orders keep their tax. To stop charging tax in\na region, delete it. 409 tax_region_has_multiple_tax_rates: the region already has more than one\nrate; delete and recreate it. Errors return the upstream code in `message`, as `[Ecommerce:<code>]\n<reason>`.",
+                "operationId": "ecommerce_setATaxRegionRateV1",
+                "parameters": [
+                    {
+                        "name": "store_id",
+                        "in": "path",
+                        "description": "ID of the store owned by your account.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "store_01J8Z5F8W9K8M4A7B3C2D1E0FG"
+                        }
+                    },
+                    {
+                        "name": "tax_region_id",
+                        "in": "path",
+                        "description": "Tax region ID from the tax regions list.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "txreg_01K4A6J01SV40DT2NJM1H4CEV8"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Ecommerce.V1.Tax.SetRateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionResponseResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -26431,6 +26769,106 @@
                 },
                 "type": "object"
             },
+            "Ecommerce.V1.Tax.SetRateRequest": {
+                "required": [
+                    "code",
+                    "rate"
+                ],
+                "properties": {
+                    "code": {
+                        "description": "The tax name shown to shoppers, such as VAT or GST.",
+                        "type": "string",
+                        "maxLength": 50,
+                        "minLength": 1,
+                        "example": "VAT"
+                    },
+                    "rate": {
+                        "description": "The rate as a percentage with at most 3 decimal places; 21 means 21%.",
+                        "type": "number",
+                        "format": "float",
+                        "maximum": 100,
+                        "minimum": 0.001,
+                        "example": 21
+                    },
+                    "is_applied_to_shipping": {
+                        "description": "Whether the rate is also charged on shipping. Omit to keep the current value (false for a new rate).",
+                        "type": "boolean",
+                        "example": false
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Tax.StoreRequest": {
+                "required": [
+                    "name",
+                    "countries"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "The region name the store owner sees.",
+                        "type": "string",
+                        "maxLength": 250,
+                        "minLength": 1,
+                        "example": "European Union"
+                    },
+                    "countries": {
+                        "description": "The countries in the region, each once. A country or province can be in only one region of the store.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionCountry"
+                        },
+                        "minItems": 1
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Tax.TaxRegionCountry": {
+                "required": [
+                    "country_code",
+                    "provinces"
+                ],
+                "properties": {
+                    "country_code": {
+                        "description": "Lowercase ISO 3166-1 alpha-2 code from the tax region countries list.",
+                        "type": "string",
+                        "maxLength": 2,
+                        "minLength": 2,
+                        "example": "us"
+                    },
+                    "provinces": {
+                        "description": "Province codes the region covers, from the tax region countries list. Send [] when the country has none.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "us-ca"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Tax.UpdateRequest": {
+                "required": [
+                    "countries"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "The region name the store owner sees. Omit to keep it.",
+                        "type": "string",
+                        "maxLength": 250,
+                        "minLength": 1,
+                        "example": "European Union"
+                    },
+                    "countries": {
+                        "description": "The full country list for the region. It replaces the saved list, so include every country to keep.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionCountry"
+                        },
+                        "minItems": 1
+                    }
+                },
+                "type": "object"
+            },
             "Ecommerce.V1.Variant.BatchUpdateVariantsRequest": {
                 "required": [
                     "variants"
@@ -35735,6 +36173,125 @@
                         "type": "string",
                         "example": "My Company",
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Tax.TaxRateResource": {
+                "properties": {
+                    "id": {
+                        "description": "The tax rate ID.",
+                        "type": "string",
+                        "example": "txr_01K4A6J01SV40DT2NJM1H4CEV8"
+                    },
+                    "code": {
+                        "description": "The tax name shown to shoppers.",
+                        "type": "string",
+                        "example": "VAT"
+                    },
+                    "rate": {
+                        "description": "The rate as a percentage; 21 means 21%.",
+                        "type": "number",
+                        "format": "float",
+                        "example": 21
+                    },
+                    "is_applied_to_shipping": {
+                        "description": "Whether the rate is also charged on shipping.",
+                        "type": "boolean",
+                        "example": false
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Tax.TaxRegionCountryListResource": {
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "description": "Countries a tax region can contain.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionCountryResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Tax.TaxRegionCountryResource": {
+                "properties": {
+                    "country_code": {
+                        "description": "Lowercase ISO 3166-1 alpha-2 country code.",
+                        "type": "string",
+                        "example": "us"
+                    },
+                    "provinces": {
+                        "description": "Province codes prefixed with the country code, e.g. `us-ca`; empty when the country is taxed as one unit.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "us-ca"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Tax.TaxRegionCreationResource": {
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionResource"
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Tax.TaxRegionListResource": {
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "description": "All tax regions of the store.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Tax.TaxRegionResource": {
+                "properties": {
+                    "id": {
+                        "description": "The tax region ID.",
+                        "type": "string",
+                        "example": "txreg_01K4A6J01SV40DT2NJM1H4CEV8"
+                    },
+                    "name": {
+                        "description": "The region name the store owner sees.",
+                        "type": "string",
+                        "example": "European Union"
+                    },
+                    "countries": {
+                        "description": "The countries in the region.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionCountryResource"
+                        }
+                    },
+                    "tax_rates": {
+                        "description": "The rate charged in the region. Empty when no rate is set, so its shoppers pay no tax.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRateResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Ecommerce.V1.Tax.TaxRegionResponseResource": {
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Ecommerce.V1.Tax.TaxRegionResource"
                     }
                 },
                 "type": "object"
@@ -49576,6 +50133,12 @@
             "x-parent": "Ecommerce"
         },
         {
+            "name": "Ecommerce: Taxes",
+            "description": "Ecommerce: Taxes",
+            "x-displayName": "Taxes",
+            "x-parent": "Ecommerce"
+        },
+        {
             "name": "Ecommerce: Payments",
             "description": "Manage payment methods for your online store. This category\nincludes endpoints for enabling payment options such as manual\n(cash on delivery) payment at checkout.",
             "x-displayName": "Payments",
@@ -49790,6 +50353,7 @@
                 "Ecommerce: Discounts",
                 "Ecommerce: Orders",
                 "Ecommerce: Shipping",
+                "Ecommerce: Taxes",
                 "Ecommerce: Payments",
                 "Ecommerce: Webhooks",
                 "Ecommerce: Miscellaneous"
