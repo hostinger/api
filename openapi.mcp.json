@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.7.5",
+        "version": "8.7.6",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -4180,55 +4180,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "Domains: Portfolio"
-                ],
-                "summary": "Purchase new domain",
-                "description": "Purchase and register a new domain name.\n\nIf registration fails, login to [hPanel](https://hpanel.hostinger.com/) and check domain registration status.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the domain was\n**not** registered. Once the order completes, register the domain from\n[hPanel](https://hpanel.hostinger.com/).\n\nIf no WHOIS information is provided, default contact information for that TLD will be used.\nBefore making request, ensure WHOIS information for desired TLD exists in your account.\n\nSome TLDs require `additional_details` to be provided and these will be validated before completing purchase.\n\nUse this endpoint to register new domains for users.",
-                "operationId": "domains_purchaseNewDomainV1",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Domains.V1.Portfolio.PurchaseRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Success response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Billing.V1.Order.OrderResource"
-                                }
-                            }
-                        }
-                    },
-                    "202": {
-                        "description": "Payment is being processed, the order will complete asynchronously",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Billing.V1.Order.PaymentProcessingResource"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -26580,69 +26531,6 @@
                     "additional_details": {
                         "description": "Additional registration data, possible values depends on TLD",
                         "type": "object"
-                    }
-                },
-                "type": "object"
-            },
-            "Domains.V1.Portfolio.PurchaseRequest": {
-                "required": [
-                    "domain",
-                    "item_id"
-                ],
-                "properties": {
-                    "domain": {
-                        "description": "Domain name",
-                        "type": "string",
-                        "example": "my-new-domain.tld"
-                    },
-                    "item_id": {
-                        "description": "Catalog price item ID",
-                        "type": "string",
-                        "example": "hostingercom-domain-com-usd-1y"
-                    },
-                    "payment_method_id": {
-                        "description": "Payment method ID, default will be used if not provided",
-                        "type": "integer",
-                        "example": 1327362
-                    },
-                    "domain_contacts": {
-                        "description": "Domain contact information",
-                        "properties": {
-                            "owner_id": {
-                                "description": "Owner contact WHOIS record ID",
-                                "type": "integer",
-                                "example": 741288
-                            },
-                            "admin_id": {
-                                "description": "Administrative contact WHOIS record ID",
-                                "type": "integer",
-                                "example": 546123
-                            },
-                            "billing_id": {
-                                "description": "Billing contact WHOIS record ID",
-                                "type": "integer",
-                                "example": 741288
-                            },
-                            "tech_id": {
-                                "description": "Technical contact WHOIS record ID",
-                                "type": "integer",
-                                "example": 741288
-                            }
-                        },
-                        "type": "object"
-                    },
-                    "additional_details": {
-                        "description": "Additional registration data, possible values depends on TLD",
-                        "type": "object"
-                    },
-                    "coupons": {
-                        "description": "Discount coupon codes",
-                        "type": "array",
-                        "items": {
-                            "example": [
-                                "Coupon 3"
-                            ]
-                        }
                     }
                 },
                 "type": "object"
