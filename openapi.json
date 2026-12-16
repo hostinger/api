@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "9.3.3",
+        "version": "9.3.4",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -3110,16 +3110,21 @@
                 "summary": "Get domain verifications",
                 "description": "Retrieve a list of pending and completed domain verifications.",
                 "operationId": "v2_getDomainVerificationsDIRECT",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/DomainAccessVerifier.V2.Verifications.ListRequest"
+                "parameters": [
+                    {
+                        "name": "domains",
+                        "in": "query",
+                        "description": "Domains to get verification details for, e.g. `domains[]=example.com`.",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "example": "example.com"
                             }
                         }
                     }
-                },
+                ],
                 "responses": {
                     "200": {
                         "description": "Success response",
