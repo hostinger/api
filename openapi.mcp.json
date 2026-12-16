@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "9.3.2",
+        "version": "9.3.3",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -2877,7 +2877,7 @@
                     "DNS: Zone"
                 ],
                 "summary": "Add DNS record",
-                "description": "Add one DNS record to the selected domain.\n\nThis endpoint only adds. Other values with the same name and type (for example SPF and verification\n`TXT` records at `@`) are kept. `name` may be `@`, a subdomain such as `www`, or the full name\n(`www.example.com`), in any letter case.\n\nAll values with the same name and type share one TTL: `ttl`, when given, changes it for all of them;\nwhen omitted, the existing TTL is kept (a new name and type gets the default TTL for its type).\n\nAdding a mail record (`MX`, or an SPF or DKIM `TXT`) to a domain without real mail records also removes\nthe placeholder anti-spoofing records Hostinger adds to such domains (a null `MX` and a reject-all SPF\nand DMARC), because they would block the new mail setup.\n\nTo change one existing value, use the update one DNS record endpoint. To remove one, use the\ndelete DNS records endpoint with `content`.\n\nUse this endpoint to add a record such as a verification `TXT`, an `MX` or a subdomain `A` record.",
+                "description": "Add one DNS record to the selected domain.\n\nThis endpoint only adds. Other values with the same name and type (for example SPF and verification\n`TXT` records at `@`) are kept. `name` may be `@`, a subdomain such as `www`, or the full name\n(`www.example.com`), in any letter case.\n\nAll values with the same name and type share one TTL: `ttl`, when given, changes it for all of them;\nwhen omitted, the existing TTL is kept (a new name and type gets the default TTL for its type).\n\nAdding a mail record (`MX`, or an SPF or DKIM `TXT`) to a domain without real mail records also removes\nthe placeholder anti-spoofing records Hostinger adds to such domains (a null `MX` and a reject-all SPF\nand DMARC), because they would block the new mail setup.\n\nThe domain must have a DNS zone at Hostinger. If it has none, for example because its DNS is hosted\nby another provider, the response is `404` and nothing changes.\n\nTo change one existing value, use the update one DNS record endpoint. To remove one, use the\ndelete DNS records endpoint with `content`.\n\nUse this endpoint to add a record such as a verification `TXT`, an `MX` or a subdomain `A` record.",
                 "operationId": "DNS_addDNSRecordV1",
                 "parameters": [
                     {
@@ -2910,6 +2910,9 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
