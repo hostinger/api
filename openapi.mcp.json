@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "9.1.0",
+        "version": "9.2.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -16775,7 +16775,7 @@
                     "Managed Apps: Data centers"
                 ],
                 "summary": "List data centers",
-                "description": "Retrieve the complete list of data centers a Managed apps virtual machine can be set up in, ordered by name.\n\nUse this endpoint to choose a location before setting up a virtual machine.",
+                "description": "Retrieve the complete list of data centers a Managed apps virtual machine can be set up in or moved to,\nordered by name.\n\nUse this endpoint to choose a location before setting up or moving a virtual machine.",
                 "operationId": "managed-apps_listDataCentersV1",
                 "responses": {
                     "200": {
@@ -17646,6 +17646,56 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.RecreateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/move": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Virtual machines"
+                ],
+                "summary": "Recreate virtual machine in another data center",
+                "description": "Moves the virtual machine to another data center, for when it was set up in the wrong one. It is wiped and\ncreated again there: **its disk is erased, so the app's data and every file on it, the SSH keys, the root\npassword and the snapshot are lost and cannot be restored.** The app is deployed again with its settings\nand compose file, without its data; **when the virtual machine is stopped or not answering, its app settings\ncannot be read and the app is removed instead.** The IP addresses change; the plan, hostname and temporary\ndomain stay. Backups stay in the old data center: they cannot be restored after the move and are deleted\nafter 9 days.\n\nA virtual machine can be moved once every 30 days (error 2064); a move that ends in `error` does not count.\nIts `state` must be `running`, `stopped` or `error`. Take the data center ID from List data centers; the\ndata center it already runs in, shown by Get virtual machine, and a data center without free capacity are\nrefused.\n\nReturns the move action. Follow it with its ID until it reaches `success` or `error`; the app deploy runs\nas a second action after it, listed in the virtual machine's actions.",
+                "operationId": "managed-apps_recreateVirtualMachineInAnotherDataCenterV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.RecreateInDataCenterRequest"
                             }
                         }
                     }
@@ -29930,6 +29980,19 @@
                             "6months"
                         ],
                         "example": "daily"
+                    }
+                },
+                "type": "object"
+            },
+            "ManagedApps.V1.VirtualMachine.RecreateInDataCenterRequest": {
+                "required": [
+                    "data_center_id"
+                ],
+                "properties": {
+                    "data_center_id": {
+                        "description": "Data center to move the virtual machine to, from List data centers; not the one it is in",
+                        "type": "integer",
+                        "example": 4
                     }
                 },
                 "type": "object"
@@ -45297,6 +45360,15 @@
                         "type": "string",
                         "example": "swift-maple-482913.hostingersite.com"
                     },
+                    "data_center": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ManagedApps.V1.DataCenter.DataCenterResource"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Data center the virtual machine runs in, `null` until it is set up"
+                    },
                     "state": {
                         "description": "`initial` until the virtual machine is set up",
                         "type": "string",
@@ -52390,13 +52462,13 @@
         },
         {
             "name": "Managed Apps: Data centers",
-            "description": "List the data centers a Managed apps virtual machine can be set\nup in, with the city, country and continent of each.",
+            "description": "List the data centers a Managed apps virtual machine can be set\nup in or moved to, with the city, country and continent of each.",
             "x-displayName": "Data centers",
             "x-parent": "Managed Apps"
         },
         {
             "name": "Managed Apps: Virtual machines",
-            "description": "View, set up, power on and restart the virtual machines that run\nyour Managed apps, read their usage metrics, set their root password\nand recreate them to change the app they run. Each virtual machine runs one app,\nsuch as OpenClaw, Hermes, n8n or Paperclip, as a Docker Compose\nproject, and answers on its own domain and IP addresses.",
+            "description": "View, set up, power on and restart the virtual machines that run\nyour Managed apps, read their usage metrics, set their root password\nand recreate them with another app or in another data center. Each\nvirtual machine runs one app,\nsuch as OpenClaw, Hermes, n8n or Paperclip, as a Docker Compose\nproject, and answers on its own domain and IP addresses.",
             "x-displayName": "Virtual machines",
             "x-parent": "Managed Apps"
         },
