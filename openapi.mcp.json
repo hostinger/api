@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "9.3.5",
+        "version": "9.3.6",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
