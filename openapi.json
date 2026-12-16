@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "9.3.4",
+        "version": "9.3.5",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -23377,6 +23377,39 @@
                 }
             }
         },
+        "/api/vps/v1/virtual-machines/{virtualMachineId}/ongoing-action": {
+            "get": {
+                "tags": [
+                    "VPS: Actions"
+                ],
+                "summary": "Get ongoing action",
+                "description": "Retrieve the action currently running on a specified virtual machine and whether new actions are locked.\n\n`data` is `null` when no action is running. `actions_lock` is `locked` while the virtual machine\ncannot accept a new action.\n\nUse this endpoint before starting a new action, or while waiting for one to finish\n(backups, restores, recreate, etc.).",
+                "operationId": "VPS_getOngoingActionV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/virtualMachineId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VPS.V1.Action.OngoingActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/vps/v1/virtual-machines/{virtualMachineId}/backups": {
             "get": {
                 "tags": [
@@ -23447,6 +23480,78 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/vps/v1/virtual-machines/{virtualMachineId}/cpu-limit": {
+            "delete": {
+                "tags": [
+                    "VPS: Virtual machine"
+                ],
+                "summary": "Remove CPU limit",
+                "description": "Remove the CPU limit (throttling) applied to a specified virtual machine after sustained high CPU usage.\n\nOnly one manual removal is allowed per 7 days per virtual machine. Once that quota is used, the\nlimit is lifted automatically after CPU usage stays well below the limit; no exact time can be given.\n\nUse this endpoint to restore full CPU performance after fixing what caused the high CPU usage.\n\n400 `[VPS:2057]`: no CPU limit is applied to the virtual machine.\n400 `[VPS:2006]`: the manual removal was already used in the last 7 days.",
+                "operationId": "VPS_removeCPULimitV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/virtualMachineId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/vps/v1/virtual-machines/{virtualMachineId}/cpu-usage-processes": {
+            "get": {
+                "tags": [
+                    "VPS: Virtual machine"
+                ],
+                "summary": "Get CPU usage process snapshots",
+                "description": "Retrieve the processes recorded when a specified virtual machine reached high CPU usage.\n\nReturns up to 3 latest snapshots from the last 30 days, newest first. A snapshot is recorded\nwhen the virtual machine hits high CPU usage (CPU limit applied, or the virtual machine stopped\nor suspended for CPU overuse). Processes of one snapshot share the same `created_at` and are\nordered by CPU usage, highest first.\n\nThis is not live `ps` output, and long command lines are truncated. An empty list means no\nsnapshot was recorded in the last 30 days.\n\nUse this endpoint to find which processes caused a CPU limit.\n\n400 `[VPS:2012]`: process snapshots are temporarily unavailable, retry later.",
+                "operationId": "VPS_getCPUUsageProcessSnapshotsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/virtualMachineId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VPS.V1.CpuUsageProcess.CpuUsageProcessCollection"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -49666,6 +49771,49 @@
                 },
                 "type": "object"
             },
+            "VPS.V1.Action.OngoingActionDetailsResource": {
+                "properties": {
+                    "name": {
+                        "description": "Readable action name",
+                        "type": "string",
+                        "example": "Create backup action"
+                    },
+                    "action": {
+                        "description": "Action name",
+                        "type": "string",
+                        "example": "ct_backup_create"
+                    },
+                    "time": {
+                        "description": "Estimated total duration of the action in seconds",
+                        "type": "integer",
+                        "example": 600
+                    }
+                },
+                "type": "object"
+            },
+            "VPS.V1.Action.OngoingActionResource": {
+                "properties": {
+                    "data": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/VPS.V1.Action.OngoingActionDetailsResource"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Action currently running on the virtual machine, `null` when no action is running"
+                    },
+                    "actions_lock": {
+                        "description": "Whether new actions are blocked (`locked`) or can be started (`unlocked`)",
+                        "type": "string",
+                        "enum": [
+                            "unlocked",
+                            "locked"
+                        ],
+                        "example": "unlocked"
+                    }
+                },
+                "type": "object"
+            },
             "VPS.V1.Backup.BackupCollection": {
                 "description": "Array of [`VPS.V1.Backup.BackupResource`](#model/vpsv1backupbackupresource)",
                 "type": "array",
@@ -49699,6 +49847,35 @@
                         "type": "string",
                         "format": "date-time",
                         "example": "2025-02-27T11:54:22Z"
+                    }
+                },
+                "type": "object"
+            },
+            "VPS.V1.CpuUsageProcess.CpuUsageProcessCollection": {
+                "description": "Array of [`VPS.V1.CpuUsageProcess.CpuUsageProcessResource`](#model/vpsv1cpuusageprocesscpuusageprocessresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/VPS.V1.CpuUsageProcess.CpuUsageProcessResource"
+                }
+            },
+            "VPS.V1.CpuUsageProcess.CpuUsageProcessResource": {
+                "properties": {
+                    "command": {
+                        "description": "Process command line, truncated when long",
+                        "type": "string",
+                        "example": "/usr/bin/php /var/www/html/artisan queue:work"
+                    },
+                    "percentage": {
+                        "description": "CPU usage of the process in percent when the snapshot was recorded",
+                        "type": "number",
+                        "format": "float",
+                        "example": 87.5
+                    },
+                    "created_at": {
+                        "description": "When the snapshot was recorded (minute precision). Processes sharing this value belong to the same snapshot.",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-02-27T11:54:00Z"
                     }
                 },
                 "type": "object"
