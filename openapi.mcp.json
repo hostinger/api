@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.10.0",
+        "version": "9.0.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -2819,51 +2819,6 @@
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     }
                 }
-            },
-            "put": {
-                "tags": [
-                    "DNS: Zone"
-                ],
-                "summary": "Update DNS records",
-                "description": "Deprecated: to add a record use the add DNS record endpoint, to change one value use the update one\nDNS record endpoint, to remove one value use the delete DNS records endpoint with `content`.\n\nUpdate DNS records for the selected domain.\n\nUsing `overwrite = true` will replace existing records with the provided ones. \nOtherwise existing records will be updated and new records will be added.\n\nUse this endpoint to modify domain DNS configuration.",
-                "operationId": "DNS_updateDNSRecordsV1",
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/domain"
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/DNS.V1.Zone.UpdateRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Success response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
-                    }
-                },
-                "deprecated": true
             },
             "delete": {
                 "tags": [
