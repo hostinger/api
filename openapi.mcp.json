@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "9.0.0",
+        "version": "9.1.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -16583,6 +16583,89 @@
                     },
                     {
                         "$ref": "#/components/parameters/managed_apps_project_name"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups": {
+            "get": {
+                "tags": [
+                    "Managed Apps: Backups"
+                ],
+                "summary": "List virtual machine backups",
+                "description": "Retrieve the backups of a Managed apps virtual machine, newest first: queued, running and completed ones,\nand failed or cancelled ones for two days.\n\nUse the ID of a `completed` backup to restore it.",
+                "operationId": "managed-apps_listVirtualMachineBackupsV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_backup_type"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedApps.V1.Backup.BackupCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                },
+                "x-scalar-stability": "experimental"
+            }
+        },
+        "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}/restore": {
+            "post": {
+                "tags": [
+                    "Managed Apps: Backups"
+                ],
+                "summary": "Restore virtual machine backup",
+                "description": "Restore the disk of a Managed apps virtual machine to a backup. The disk goes back to the day the backup was\ntaken: **every change made on the virtual machine since then is lost** and cannot be recovered. The snapshot\nof the virtual machine is deleted too, and the virtual machine restarts.\n\nOnly `completed` backups can be restored; any other answers 404. The virtual machine must be running,\nstopped or in error, with no unfinished actions.\n\nReturns the restore action. Follow it with its ID until it reaches `success` or `error`.",
+                "operationId": "managed-apps_restoreVirtualMachineBackupV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/managed_apps_backup_id"
                     }
                 ],
                 "responses": {
@@ -44541,6 +44624,59 @@
                 },
                 "type": "object"
             },
+            "ManagedApps.V1.Backup.BackupCollection": {
+                "description": "Array of [`ManagedApps.V1.Backup.BackupResource`](#model/managedappsv1backupbackupresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ManagedApps.V1.Backup.BackupResource"
+                }
+            },
+            "ManagedApps.V1.Backup.BackupResource": {
+                "properties": {
+                    "id": {
+                        "description": "Backup ID",
+                        "type": "integer",
+                        "example": 7
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "daily",
+                            "weekly"
+                        ],
+                        "example": "weekly"
+                    },
+                    "state": {
+                        "description": "Only `completed` backups can be restored",
+                        "type": "string",
+                        "enum": [
+                            "queued",
+                            "running",
+                            "completed",
+                            "failed",
+                            "cancelled"
+                        ],
+                        "example": "completed"
+                    },
+                    "size": {
+                        "description": "Size of the backed up disk in bytes, once completed",
+                        "type": "integer",
+                        "example": 5476083302,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "description": "When the backup was queued",
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "completed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "ManagedApps.V1.Catalog.CatalogApplicationCollection": {
                 "description": "Array of [`ManagedApps.V1.Catalog.CatalogApplicationResource`](#model/managedappsv1catalogcatalogapplicationresource)",
                 "type": "array",
@@ -51062,6 +51198,30 @@
                     "example": "gateway.status"
                 }
             },
+            "managed_apps_backup_id": {
+                "name": "backupId",
+                "in": "path",
+                "description": "Backup ID",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": 7
+                }
+            },
+            "managed_apps_backup_type": {
+                "name": "type",
+                "in": "query",
+                "description": "Only backups of this type",
+                "required": false,
+                "schema": {
+                    "type": "string",
+                    "enum": [
+                        "daily",
+                        "weekly"
+                    ],
+                    "example": "weekly"
+                }
+            },
             "managed_apps_catalog_application_id": {
                 "name": "catalogApplicationId",
                 "in": "path",
@@ -52271,6 +52431,12 @@
             "x-parent": "Managed Apps"
         },
         {
+            "name": "Managed Apps: Backups",
+            "description": "List and restore the backups of a Managed apps virtual machine's\ndisk. Backups are taken automatically at night in the data\ncenter's time zone: weekly, and daily where daily backups are\non. To save the disk on demand, take a snapshot.",
+            "x-displayName": "Backups",
+            "x-parent": "Managed Apps"
+        },
+        {
             "name": "Managed Apps: Firewalls",
             "description": "Control which inbound traffic reaches a Managed apps virtual\nmachine: create its firewall, add, edit and remove allow rules,\nand activate, deactivate, sync or remove the firewall.",
             "x-displayName": "Firewalls",
@@ -52545,6 +52711,7 @@
                 "Managed Apps: Actions",
                 "Managed Apps: SSH keys",
                 "Managed Apps: Snapshots",
+                "Managed Apps: Backups",
                 "Managed Apps: Firewalls"
             ]
         },
