@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "9.3.0",
+        "version": "9.3.1",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -30469,6 +30469,13 @@
                         "example": "my-api",
                         "nullable": true
                     },
+                    "source_directory": {
+                        "description": "Folder of the repository to deploy instead of the whole repository. Empty or null deploys the\nrepository root. When omitted, the current value is kept (the repository root for new\nsettings). Not used for Node.js websites.",
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "apps/site",
+                        "nullable": true
+                    },
                     "is_enabled": {
                         "description": "Whether pushes to the branch deploy automatically",
                         "type": "boolean",
@@ -42703,6 +42710,11 @@
                         "description": "Directory under the document root the repository was deployed into; empty for the document root itself",
                         "type": "string",
                         "example": "wp-content/themes/my-theme"
+                    },
+                    "source_directory": {
+                        "description": "Folder of the repository that was deployed; empty for the repository root",
+                        "type": "string",
+                        "example": "apps/site"
                     }
                 },
                 "type": "object"
@@ -42827,6 +42839,12 @@
                         "description": "Subdirectory under the website document root the repository deploys into. Empty means\nthe document root.",
                         "type": "string",
                         "example": "my-api",
+                        "nullable": true
+                    },
+                    "source_directory": {
+                        "description": "Folder of the repository that is deployed. Empty means the repository root.",
+                        "type": "string",
+                        "example": "apps/site",
                         "nullable": true
                     }
                 },
