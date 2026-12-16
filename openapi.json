@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "8.9.5",
+        "version": "8.10.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -15465,6 +15465,50 @@
                 }
             }
         },
+        "/api/mail/v1/domains/verify-ownership": {
+            "post": {
+                "tags": [
+                    "Mail: Domains"
+                ],
+                "summary": "Verify mail domain ownership",
+                "description": "Check whether you own a domain before attaching it to a mail order, and get the\nDNS records that prove ownership when you do not own it yet.\n\nA domain registered in your Hostinger account, or one whose ownership was proven\nbefore, returns `is_verified: true` and needs nothing else. For any other domain\nthe response has `is_verified: false` together with a TXT record and a list of\nnameservers: add the TXT record to the domain's DNS zone, or point the domain to\nthe nameservers, then call this endpoint again. Each call re-checks the domain.\nDNS changes take time to propagate, so wait about a minute between calls.\n\nOnce the domain is verified, attach it to the order with the set up order domain\nendpoint (`POST /api/mail/v1/orders/{orderId}/setup`).",
+                "operationId": "mail_verifyMailDomainOwnershipV1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Mail.V1.Schema.VerifyDomainOwnershipRequestSchema"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Mail.V1.Domains.DomainOwnershipResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/mail/v1/mailboxes/{mailboxId}/forwarders": {
             "post": {
                 "tags": [
@@ -16348,6 +16392,61 @@
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
                     },
                     "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/mail/v1/orders/{orderId}/setup": {
+            "post": {
+                "tags": [
+                    "Mail: Orders"
+                ],
+                "summary": "Set up order domain",
+                "description": "Attach a domain to a mail order that is waiting for setup, which activates the\norder. A mail plan bought through the billing endpoints starts in the\n`pending_setup` status without a domain, and mailboxes cannot be created until\nthis step is done.\n\nFind the order with the list orders endpoint (`GET /api/mail/v1/orders`) filtered\nby `status=pending_setup`; a newly purchased order can take a short while to\nappear. Once this call succeeds the order is `active` and mailboxes can be created\nwith the create mailbox endpoint (`POST /api/mail/v1/orders/{orderId}/mailboxes`).\nThe domain of an order cannot be changed through the API afterwards, so confirm\nthe order and the domain with the user before calling this endpoint.\n\nThe domain must be in your Hostinger account or have its ownership proven. A\ndomain that is neither returns 422 with `ERR_DOMAIN_PENDING_VERIFICATION`: use\nthe verify domain ownership endpoint (`POST /api/mail/v1/domains/verify-ownership`)\nto get the DNS records to add, then retry once the domain is verified.\n\nReturns 404 when the order does not exist or is not accessible to you, and 409\nwhen the order already has a domain (`ERR_ORDER_SETUP_ALREADY_COMPLETED`) or the\ndomain is already used by another active email service (`ERR_ORDER_EXISTS`).",
+                "operationId": "mail_setUpOrderDomainV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/mail_order_id_path"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Mail.V1.Schema.SetupOrderRequestSchema"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "429": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "500": {
@@ -26710,6 +26809,19 @@
                 },
                 "type": "object"
             },
+            "Mail.V1.Schema.SetupOrderRequestSchema": {
+                "required": [
+                    "domain"
+                ],
+                "properties": {
+                    "domain": {
+                        "description": "Domain to attach to the order. Mailboxes of the order get addresses on this domain.",
+                        "type": "string",
+                        "example": "example.com"
+                    }
+                },
+                "type": "object"
+            },
             "Mail.V1.Schema.UpdateForwarderKeepCopyRequestSchema": {
                 "required": [
                     "is_keep_copy_enabled"
@@ -26804,6 +26916,19 @@
                         "format": "date-time",
                         "example": "2026-09-01T00:00:00Z",
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Mail.V1.Schema.VerifyDomainOwnershipRequestSchema": {
+                "required": [
+                    "domain"
+                ],
+                "properties": {
+                    "domain": {
+                        "description": "Domain to verify ownership of. A subdomain is resolved to its registrable domain.",
+                        "type": "string",
+                        "example": "example.com"
                     }
                 },
                 "type": "object"
@@ -44985,6 +45110,58 @@
                 },
                 "type": "object"
             },
+            "Mail.V1.Domains.DomainOwnershipResource": {
+                "properties": {
+                    "domain": {
+                        "description": "Registrable domain the ownership check applies to. DNS records must be added to this domain.",
+                        "type": "string",
+                        "example": "example.com"
+                    },
+                    "is_verified": {
+                        "description": "Whether the domain is in your account or its ownership has been proven",
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "txt_record": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Mail.V1.Domains.DomainOwnershipTxtRecordResource"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "TXT record that proves ownership once added to the domain. Null when the domain is verified."
+                    },
+                    "nameservers": {
+                        "description": "Nameservers that prove ownership when the domain is pointed to them, as an alternative to the TXT record. Empty when the domain is verified.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "ns1.dns-parking.com"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Mail.V1.Domains.DomainOwnershipTxtRecordResource": {
+                "properties": {
+                    "name": {
+                        "description": "Record name (host)",
+                        "type": "string",
+                        "example": "@"
+                    },
+                    "value": {
+                        "description": "Record value",
+                        "type": "string",
+                        "example": "9be04b01e7c8cbd32713e5f91d4026d6"
+                    },
+                    "ttl": {
+                        "description": "Record TTL in seconds",
+                        "type": "integer",
+                        "example": 3600
+                    }
+                },
+                "type": "object"
+            },
             "Mail.V1.Forwarders.ForwarderCollection": {
                 "description": "Array of [`Mail.V1.Forwarders.ForwarderResource`](#model/mailv1forwardersforwarderresource)",
                 "type": "array",
@@ -53315,6 +53492,12 @@
             "x-parent": "Mail"
         },
         {
+            "name": "Mail: Domains",
+            "description": "Mail: Domains",
+            "x-displayName": "Domains",
+            "x-parent": "Mail"
+        },
+        {
             "name": "Mail: Mailboxes",
             "description": "Manage mailboxes of your mail orders. This category includes\nendpoints for listing mailboxes with their status, enabled\nprotocols, attached resource counts, and usage numbers.",
             "x-displayName": "Mailboxes",
@@ -53993,6 +54176,7 @@
             "name": "Mail",
             "tags": [
                 "Mail: Orders",
+                "Mail: Domains",
                 "Mail: Mailboxes",
                 "Mail: Aliases",
                 "Mail: Autoreplies",
