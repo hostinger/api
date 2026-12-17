@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "9.7.0",
+        "version": "10.0.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -19558,125 +19558,6 @@
                 }
             }
         },
-        "/api/reach/v1/contacts/groups": {
-            "get": {
-                "tags": [
-                    "Reach: Contacts"
-                ],
-                "summary": "List contact groups",
-                "description": "Get a list of all contact groups.\n\nThis endpoint returns a list of contact groups that can be used to organize contacts.",
-                "operationId": "reach_listContactGroupsV1",
-                "responses": {
-                    "200": {
-                        "description": "Success response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Reach.V1.Contacts.Groups.ContactGroupCollection"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
-                    }
-                },
-                "deprecated": true,
-                "x-scalar-ignore": true
-            }
-        },
-        "/api/reach/v1/contacts": {
-            "get": {
-                "tags": [
-                    "Reach: Contacts"
-                ],
-                "summary": "List contacts",
-                "description": "Get a list of contacts, optionally filtered by group and subscription status.\n\nThis endpoint returns a paginated list of contacts with their basic information.\nYou can filter contacts by group UUID and subscription status.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to the\nclient's default profile and cannot list contacts of any other profile. Use\n`GET /api/reach/v1/profiles/{profileUuid}/contacts` instead, which also replaces the\ngroup filter with a tag filter.",
-                "operationId": "reach_listContactsV1",
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/group_uuid"
-                    },
-                    {
-                        "$ref": "#/components/parameters/subscription_status"
-                    },
-                    {
-                        "$ref": "#/components/parameters/page"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/Reach.V1.Contacts.ContactCollection"
-                                        },
-                                        "meta": {
-                                            "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
-                    }
-                },
-                "deprecated": true
-            },
-            "post": {
-                "tags": [
-                    "Reach: Contacts"
-                ],
-                "summary": "Create a new contact",
-                "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled,\nthe contact will be created with a pending status and a confirmation email will be sent.",
-                "operationId": "reach_createANewContactV1",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Reach.V1.Contacts.StoreRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Success empty response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
-                    }
-                },
-                "deprecated": true,
-                "x-scalar-ignore": true
-            }
-        },
         "/api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}": {
             "get": {
                 "tags": [
@@ -19938,75 +19819,6 @@
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     }
                 }
-            }
-        },
-        "/api/reach/v1/segmentation/segments": {
-            "get": {
-                "tags": [
-                    "Reach: Segments"
-                ],
-                "summary": "List segments",
-                "description": "Get a list of all contact segments.\n\nThis endpoint returns a list of contact segments that can be used to organize contacts.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to\nthe client's default profile and cannot list the segments of any other profile. Use\n`GET /api/reach/v1/profiles/{profileUuid}/segmentation/segments` instead.",
-                "operationId": "reach_listSegmentsV1",
-                "responses": {
-                    "200": {
-                        "description": "Success response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Reach.V1.Contacts.Segments.ContactSegmentCollection"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
-                    }
-                },
-                "deprecated": true
-            },
-            "post": {
-                "tags": [
-                    "Reach: Segments"
-                ],
-                "summary": "Create a new contact segment",
-                "description": "Create a new contact segment.\n\nThis endpoint allows creating a new contact segment that can be used to organize contacts.\nThe segment can be configured with specific criteria like email, name, subscription status, etc.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to\nthe client's default profile and cannot create segments in any other profile. Use\n`POST /api/reach/v1/profiles/{profileUuid}/segmentation/segments` instead.",
-                "operationId": "reach_createANewContactSegmentV1",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Reach.V1.Contacts.Segments.StoreRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Success response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Reach.V1.Contacts.Segments.SegmentResource"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
-                    }
-                },
-                "deprecated": true
             }
         },
         "/api/reach/v1/profiles/{profileUuid}/segmentation/segments/{segmentUuid}/count": {
@@ -20441,29 +20253,37 @@
                 "deprecated": true
             }
         },
-        "/api/reach/v1/segmentation/segments/{segmentUuid}": {
-            "get": {
+        "/api/reach/v1/contacts": {
+            "post": {
                 "tags": [
-                    "Reach: Segments"
+                    "Reach: Contacts"
                 ],
-                "summary": "Get segment details",
-                "description": "Get details of a specific segment.\n\nThis endpoint retrieves information about a single segment identified by UUID.\nSegments are used to organize and group contacts based on specific criteria.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to\nthe client's default profile and cannot read segments of any other profile. Use\n`GET /api/reach/v1/profiles/{profileUuid}/segmentation/segments/{segmentUuid}` instead.",
-                "operationId": "reach_getSegmentDetailsV1",
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/segmentUuid"
+                "summary": "Create a new contact",
+                "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled,\nthe contact will be created with a pending status and a confirmation email will be sent.",
+                "operationId": "reach_createANewContactV1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Reach.V1.Contacts.StoreRequest"
+                            }
+                        }
                     }
-                ],
+                },
                 "responses": {
                     "200": {
-                        "description": "Success response",
+                        "description": "Success empty response",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Reach.V1.Contacts.Segments.SegmentResource"
+                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -20472,7 +20292,8 @@
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     }
                 },
-                "deprecated": true
+                "deprecated": true,
+                "x-scalar-ignore": true
             }
         },
         "/api/reach/v1/profiles/{profileUuid}/tags/{tagUuid}/contacts/{contactUuid}": {
@@ -32569,108 +32390,6 @@
                     },
                     "logic": {
                         "description": "How to combine multiple conditions. Required when conditions are given.",
-                        "type": "string",
-                        "enum": [
-                            "AND",
-                            "OR"
-                        ],
-                        "example": "AND"
-                    }
-                },
-                "type": "object"
-            },
-            "Reach.V1.Contacts.Segments.StoreRequest": {
-                "required": [
-                    "name",
-                    "conditions",
-                    "logic"
-                ],
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "example": "New segment name"
-                    },
-                    "conditions": {
-                        "type": "array",
-                        "items": {
-                            "properties": {
-                                "operator": {
-                                    "type": "string",
-                                    "enum": [
-                                        "equals",
-                                        "not_equals",
-                                        "contains",
-                                        "not_contains",
-                                        "gte",
-                                        "lte",
-                                        "exists",
-                                        "within_last_days",
-                                        "not_within_last_days",
-                                        "older_than_days",
-                                        "processed",
-                                        "not_processed",
-                                        "delivered",
-                                        "not_delivered",
-                                        "dropped",
-                                        "not_dropped",
-                                        "bounced",
-                                        "not_bounced",
-                                        "soft_bounced",
-                                        "not_soft_bounced",
-                                        "opened",
-                                        "not_opened",
-                                        "clicked",
-                                        "not_clicked",
-                                        "unsubscribed",
-                                        "not_unsubscribed"
-                                    ],
-                                    "example": "equals"
-                                },
-                                "value": {
-                                    "oneOf": [
-                                        {
-                                            "type": "string",
-                                            "example": "example@example.com"
-                                        },
-                                        {
-                                            "type": "integer",
-                                            "example": 10
-                                        }
-                                    ]
-                                },
-                                "attribute": {
-                                    "type": "string",
-                                    "enum": [
-                                        "note",
-                                        "comment",
-                                        "domain",
-                                        "integration",
-                                        "source",
-                                        "name",
-                                        "surname",
-                                        "email",
-                                        "subscribed_at",
-                                        "unsubscribed_at",
-                                        "subscription_status",
-                                        "processed",
-                                        "opened",
-                                        "clicked",
-                                        "delivered",
-                                        "bounced",
-                                        "unsubscribed",
-                                        "dropped",
-                                        "tag",
-                                        "campaigns"
-                                    ],
-                                    "example": "note"
-                                }
-                            },
-                            "type": "object"
-                        },
-                        "maxItems": 5,
-                        "minItems": 1
-                    },
-                    "logic": {
                         "type": "string",
                         "enum": [
                             "AND",
@@ -48286,13 +48005,6 @@
                 },
                 "type": "object"
             },
-            "Reach.V1.Contacts.ContactCollection": {
-                "description": "Array of [`Reach.V1.Contacts.ContactResource`](#model/reachv1contactscontactresource)",
-                "type": "array",
-                "items": {
-                    "$ref": "#/components/schemas/Reach.V1.Contacts.ContactResource"
-                }
-            },
             "Reach.V1.Contacts.ContactDetailsResource": {
                 "properties": {
                     "uuid": {
@@ -48383,64 +48095,6 @@
                         "items": {
                             "$ref": "#/components/schemas/Reach.V1.Contacts.Fields.ContactFieldValueResource"
                         }
-                    }
-                },
-                "type": "object"
-            },
-            "Reach.V1.Contacts.ContactResource": {
-                "properties": {
-                    "uuid": {
-                        "type": "string",
-                        "example": "550e8400-e29b-41d4-a716-446655440000"
-                    },
-                    "name": {
-                        "type": "string",
-                        "example": "John",
-                        "nullable": true
-                    },
-                    "surname": {
-                        "type": "string",
-                        "example": "Doe",
-                        "nullable": true
-                    },
-                    "email": {
-                        "type": "string",
-                        "example": "john.doe@example.com"
-                    },
-                    "subscription_status": {
-                        "type": "string",
-                        "enum": [
-                            "subscribed",
-                            "unsubscribed",
-                            "confirmed",
-                            "pending"
-                        ],
-                        "example": "subscribed"
-                    },
-                    "subscribed_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2023-01-01T00:00:00Z"
-                    },
-                    "source": {
-                        "type": "string",
-                        "enum": [
-                            "sync",
-                            "import",
-                            "manual",
-                            "api",
-                            "form",
-                            "checkout",
-                            "horizons"
-                        ],
-                        "example": "sync",
-                        "nullable": true
-                    },
-                    "note": {
-                        "type": "string",
-                        "maxLength": 75,
-                        "example": "VIP customer",
-                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -48555,26 +48209,6 @@
                         "items": {
                             "$ref": "#/components/schemas/Reach.V1.Contacts.Fields.ContactFieldOptionResource"
                         }
-                    }
-                },
-                "type": "object"
-            },
-            "Reach.V1.Contacts.Groups.ContactGroupCollection": {
-                "description": "Array of [`Reach.V1.Contacts.Groups.ContactGroupResource`](#model/reachv1contactsgroupscontactgroupresource)",
-                "type": "array",
-                "items": {
-                    "$ref": "#/components/schemas/Reach.V1.Contacts.Groups.ContactGroupResource"
-                }
-            },
-            "Reach.V1.Contacts.Groups.ContactGroupResource": {
-                "properties": {
-                    "uuid": {
-                        "type": "string",
-                        "example": "550e8400-e29b-41d4-a716-446655440000"
-                    },
-                    "title": {
-                        "type": "string",
-                        "example": "Newsletter Subscribers"
                     }
                 },
                 "type": "object"
@@ -48702,36 +48336,6 @@
                         "format": "date-time",
                         "example": "2023-06-15T00:00:00Z",
                         "nullable": true
-                    }
-                },
-                "type": "object"
-            },
-            "Reach.V1.Contacts.Segments.ContactSegmentCollection": {
-                "description": "Array of [`Reach.V1.Contacts.Segments.ContactSegmentResource`](#model/reachv1contactssegmentscontactsegmentresource)",
-                "type": "array",
-                "items": {
-                    "$ref": "#/components/schemas/Reach.V1.Contacts.Segments.ContactSegmentResource"
-                }
-            },
-            "Reach.V1.Contacts.Segments.ContactSegmentResource": {
-                "properties": {
-                    "uuid": {
-                        "type": "string",
-                        "example": "550e8400-e29b-41d4-a716-446655440000"
-                    },
-                    "name": {
-                        "type": "string",
-                        "example": "Newsletter Subscribers"
-                    },
-                    "created_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2025-02-27T11:54:22Z"
-                    },
-                    "updated_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2025-02-27T11:54:22Z"
                     }
                 },
                 "type": "object"
@@ -53869,16 +53473,6 @@
                     "example": "550e8400-e09b-41d4-a716-400055000000"
                 }
             },
-            "group_uuid": {
-                "name": "group_uuid",
-                "in": "query",
-                "description": "Filter contacts by group UUID",
-                "required": false,
-                "schema": {
-                    "type": "string",
-                    "example": "550e8400-e29b-41d4-a716-446655440000"
-                }
-            },
             "contactUuid": {
                 "name": "contactUuid",
                 "in": "path",
@@ -54659,7 +54253,7 @@
         },
         {
             "name": "Reach: Contacts",
-            "description": "Manage your email contacts and contact groups. This category\nincludes endpoints for creating, deleting, and listing\ncontacts, as well as managing contact groups.",
+            "description": "Manage your email contacts. This category includes endpoints\nfor creating, updating, deleting, and listing contacts.",
             "x-displayName": "Contacts",
             "x-parent": "Reach"
         },
