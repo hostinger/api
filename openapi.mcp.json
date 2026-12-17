@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "9.4.0",
+        "version": "9.5.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -2188,7 +2188,7 @@
                     "Billing: Orders"
                 ],
                 "summary": "Create purchase order",
-                "description": "Create a purchase order for any Hostinger product.\n\nThis unified endpoint places an order for one or more catalog items and\nworks across all Hostinger products, leveraging the existing billing\ninfrastructure. Use the [catalog endpoint](#tag/billing-catalog) to look\nup the `item_id` values available for purchase.\n\nDomain registration items need the domain name in `metadata.domain`. Once the order\ncompletes, register the domain with `Complete domain setup`.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the order will\ncomplete asynchronously once the payment is confirmed.\n\nThis endpoint only places the order. Product-specific provisioning\n(e.g. VPS setup or domain registration) is not performed here — once the\norder completes, use the relevant product endpoints or\n[hPanel](https://hpanel.hostinger.com/) to finalize setup.\n\nUse this endpoint to purchase any product available in the catalog.",
+                "description": "Create a purchase order for any Hostinger product.\n\nThis unified endpoint places an order for one or more catalog items and\nworks across all Hostinger products, leveraging the existing billing\ninfrastructure. Use the [catalog endpoint](#tag/billing-catalog) to look\nup the `item_id` values available for purchase.\n\nDomain registration items need the domain name in `metadata.domain`. Once the order\ncompletes, register the domain with `Complete domain setup`.\n\nOrdering a Managed apps plan (catalog category `MANAGED_APPS`) creates a virtual machine that\nwaits for setup. The order response does not include the virtual machine ID: find the new virtual\nmachine with Managed apps `List virtual machines`, which lists newest first, as the first one in the\n`initial` state, and use its `id` (not the subscription ID) as `virtualMachineId`. Finish with\n`Setup virtual machine`: `data_center_id` is required; leave out `catalog_application_id` for an\nempty Debian 13 virtual machine with Docker.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the order will\ncomplete asynchronously once the payment is confirmed.\n\nThis endpoint only places the order. Product-specific provisioning\n(e.g. VPS setup or domain registration) is not performed here — once the\norder completes, use the relevant product endpoints or\n[hPanel](https://hpanel.hostinger.com/) to finalize setup.\n\nUse this endpoint to purchase any product available in the catalog.",
                 "operationId": "billing_createPurchaseOrderV1",
                 "requestBody": {
                     "required": true,
@@ -50603,7 +50603,8 @@
                         "DOMAIN",
                         "VPS",
                         "EMAIL",
-                        "HOSTING"
+                        "HOSTING",
+                        "MANAGED_APPS"
                     ],
                     "example": "VPS"
                 }
