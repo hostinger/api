@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "9.6.0",
+        "version": "9.7.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -10233,7 +10233,7 @@
                     "Hosting: Backups"
                 ],
                 "summary": "List backup snapshots",
-                "description": "Returns the snapshots of the hosting account's backups from the last 49 days, newest first.\nA backup is taken of the whole account at a point in time; each snapshot of it holds the\nfiles of the account or one database. Use it to tell which backups exist, of which type and\nfrom when.\n\nUse `types` to list only snapshots of some types, e.g. `types=files,databases`. The list\nholds no download links.",
+                "description": "Returns the snapshots of the hosting account's backups from the last 49 days, newest first.\nA backup is taken of the whole account at a point in time; each snapshot of it holds the\nfiles of the account or one database. Use it to tell which backups exist, of which type and\nfrom when.\n\nUse `types` to list only snapshots of some types, e.g. `types=files,databases`. The list\nholds no download links.\n\nTo restore from a snapshot, pass its `archive_id` and `snapshot_id` to `Restore files from\nbackup` or `Restore database from backup`.",
                 "operationId": "hosting_listBackupSnapshotsV1",
                 "parameters": [
                     {
@@ -10259,6 +10259,116 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/accounts/{username}/backups/restores/databases": {
+            "post": {
+                "tags": [
+                    "Hosting: Backups"
+                ],
+                "summary": "Restore database from backup",
+                "description": "Restores one database of the hosting account from a `databases` backup snapshot,\nreplacing its current content. Everything written to the database since the snapshot\n(new posts, orders, users, settings) is lost. Confirm with the user before calling it:\ntell them which database will be restored and from which snapshot date.\n\nIt restores no files, so website files (themes, plugins, uploads, wp-config.php) stay as\nthey are now. For a full website restore, also call `Restore files from backup`.\n\nTake `archive_id` and `snapshot_id` of a `databases` snapshot from `List backup snapshots`\n(`types=databases`); `database_name` is that snapshot's `name` up to its first dot, e.g.\n`u123456789_wordpress`. A database that no longer exists is recreated only while the\naccount is below its plan's database limit.\n\nThe restore runs in the background: the response returns right away with the restore\n`id`. Poll `List account backup restores` every minute or so and find the restore by that\n`id` until its status is `completed` or `failed` (with the reason in `error`). Do not\nstart the restore again while it is `processing`.\n\nOnly one restore of an account can run at a time: while any restore is `processing` the\nendpoint returns 409. Returns 404 when the snapshot is not a `databases` snapshot of the\naccount, and 422 when `database_name` does not match the snapshot, when the database\nlimit is reached, for demo accounts and for accounts being transferred or removed. Files\nand database restores share one limit of 10 calls per minute (429 above that).\nProvide the hosting account username in the path; it can be obtained from\nGET /api/hosting/v1/websites (the `username` field).",
+                "operationId": "hosting_restoreDatabaseFromBackupV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Hosting.V1.Backups.RestoreDatabaseRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hosting.V1.Backups.StartedBackupRestoreResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/hosting/v1/accounts/{username}/backups/restores/files": {
+            "post": {
+                "tags": [
+                    "Hosting: Backups"
+                ],
+                "summary": "Restore files from backup",
+                "description": "Restores selected files and directories of the hosting account from a `files` backup\nsnapshot, overwriting their current content. Changes made to those files since the\nsnapshot are lost. Confirm with the user before calling it: tell them which paths will be\nrestored and from which snapshot date.\n\nIt restores no database, so database content (WordPress posts, orders, users, settings)\nstays as it is now. For a full website restore, also call `Restore database from backup`.\n\nTake `archive_id` and `snapshot_id` of a `files` snapshot from `List backup snapshots`\n(`types=files`). Each path starts with the account username, e.g.\n`u123456789/domains/example.com/public_html/`; directories end with `/`. The API cannot\nlist a snapshot's contents, so pass only paths that existed when the snapshot was taken: a\nmissing path fails the whole restore, and that shows only later as `failed` in\n`List account backup restores`.\n\nThe restore runs in the background: the response returns right away with the restore\n`id`. Poll `List account backup restores` every minute or so and find the restore by that\n`id` until its status is `completed` or `failed` (with the reason in `error`). Do not\nstart the restore again while it is `processing`.\n\nOnly one restore of an account can run at a time: while any restore is `processing` the\nendpoint returns 409. Returns 404 when the snapshot is not a `files` snapshot of the\naccount, and 422 for demo accounts and accounts being transferred or removed. Files and\ndatabase restores share one limit of 10 calls per minute (429 above that).\nProvide the hosting account username in the path; it can be obtained from\nGET /api/hosting/v1/websites (the `username` field).",
+                "operationId": "hosting_restoreFilesFromBackupV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/username_path"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Hosting.V1.Backups.RestoreFilesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hosting.V1.Backups.StartedBackupRestoreResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
                     },
                     "500": {
                         "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -30364,6 +30474,61 @@
                 },
                 "type": "object"
             },
+            "Hosting.V1.Backups.RestoreDatabaseRequest": {
+                "required": [
+                    "archive_id",
+                    "snapshot_id",
+                    "database_name"
+                ],
+                "properties": {
+                    "archive_id": {
+                        "description": "`archive_id` of a `databases` snapshot, as returned by `List backup snapshots`",
+                        "type": "string",
+                        "example": "579873acaba1f4ee1dcbaa8688e15465"
+                    },
+                    "snapshot_id": {
+                        "description": "`snapshot_id` of the same `databases` snapshot, as returned by `List backup snapshots`",
+                        "type": "string",
+                        "example": "e0ac1aaa"
+                    },
+                    "database_name": {
+                        "description": "Database stored in the snapshot: the snapshot `name` up to its first dot, e.g. `u123456789_wordpress` for `u123456789_wordpress.20261104194506.sql.gz`",
+                        "type": "string",
+                        "example": "u123456789_wordpress"
+                    }
+                },
+                "type": "object"
+            },
+            "Hosting.V1.Backups.RestoreFilesRequest": {
+                "required": [
+                    "archive_id",
+                    "snapshot_id",
+                    "paths"
+                ],
+                "properties": {
+                    "archive_id": {
+                        "description": "`archive_id` of a `files` snapshot, as returned by `List backup snapshots`",
+                        "type": "string",
+                        "example": "579873acaba1f4ee1dcbaa8688e15465"
+                    },
+                    "snapshot_id": {
+                        "description": "`snapshot_id` of the same `files` snapshot, as returned by `List backup snapshots`",
+                        "type": "string",
+                        "example": "e0ac1aaa"
+                    },
+                    "paths": {
+                        "description": "Files and directories to restore. Each path starts with the account username followed by `/`, directories end with `/`, and no path contains `..`.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "u123456789/domains/example.com/public_html/"
+                        },
+                        "maxItems": 500,
+                        "minItems": 1
+                    }
+                },
+                "type": "object"
+            },
             "Hosting.V1.Cache.ToggleCacheRequest": {
                 "required": [
                     "enabled"
@@ -42270,6 +42435,8 @@
             "Hosting.V1.Backups.BackupSnapshotResource": {
                 "description": "One snapshot of an account backup: the files of the account or one database.",
                 "required": [
+                    "archive_id",
+                    "snapshot_id",
                     "name",
                     "type",
                     "origin",
@@ -42277,6 +42444,16 @@
                     "size_bytes"
                 ],
                 "properties": {
+                    "archive_id": {
+                        "description": "ID of the backup the snapshot belongs to; pass it with `snapshot_id` to restore from the snapshot",
+                        "type": "string",
+                        "example": "579873acaba1f4ee1dcbaa8688e15465"
+                    },
+                    "snapshot_id": {
+                        "description": "ID of the snapshot within its backup; pass it with `archive_id` to restore from the snapshot",
+                        "type": "string",
+                        "example": "e0ac1aaa"
+                    },
                     "name": {
                         "description": "Snapshot file name. For a `databases` snapshot it starts with the database name.",
                         "type": "string",
@@ -42312,6 +42489,20 @@
                         "format": "int64",
                         "example": 52428800,
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Hosting.V1.Backups.StartedBackupRestoreResource": {
+                "description": "Backup restore started in the background.",
+                "required": [
+                    "id"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID of the started restore; find it by this `id` in `List account backup restores`",
+                        "type": "integer",
+                        "example": 123456
                     }
                 },
                 "type": "object"
