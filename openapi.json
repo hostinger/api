@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "10.0.0",
+        "version": "10.1.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -20634,7 +20634,7 @@
                     "Reach: Forms"
                 ],
                 "summary": "Get form details",
-                "description": "Get a single form with the URL of its hosted template and the tags it applies to the contacts\nit captures.\n\nThere is no ready-made embed snippet in the response - either serve the template HTML yourself\nor build your own embed around the form uuid.",
+                "description": "Get a single form with the URL of its hosted template, the code to embed it on a website, the custom\ncontact fields its published design submits and the tags it applies to the contacts it captures.\n\n`has_unpublished_changes` is true when saved design changes are not live yet. Take them live with the\npublish form operation, or drop them with the discard form changes operation.",
                 "operationId": "reach_getFormDetailsV1",
                 "parameters": [
                     {
@@ -20705,7 +20705,7 @@
                     "Reach: Forms"
                 ],
                 "summary": "Update form",
-                "description": "Rename a form and/or change its status.\n\nSetting a `draft` or `paused` form to `active` takes it live: its latest saved design is published\nand visitors can submit it. `paused` and `draft` stop the form from accepting submissions. A form is\nnot reachable by visitors until it is taken live. Design changes saved while the form is already\n`active` stay unpublished until the form is paused and set to `active` again. Renaming does not rename\nthe automatic `form:{name}` tag.",
+                "description": "Rename a form and/or change its status.\n\nSetting a `draft` or `paused` form to `active` takes it live: its latest saved design is published\nand visitors can submit it. `paused` and `draft` stop the form from accepting submissions. A form is\nnot reachable by visitors until it is taken live. Design changes saved while the form is already\n`active` stay unpublished until you call the publish form operation. Renaming does not rename the\nautomatic `form:{name}` tag.",
                 "operationId": "reach_updateFormV1",
                 "parameters": [
                     {
@@ -20738,6 +20738,45 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/reach/v1/profiles/{profileUuid}/forms/{formUuid}/discard": {
+            "post": {
+                "tags": [
+                    "Reach: Forms"
+                ],
+                "summary": "Discard form changes",
+                "description": "Drop the saved design changes of an `active` form that are not published yet.\n\nVisitors keep getting the published design, and the form details report `has_unpublished_changes` as\nfalse afterwards. The dropped changes cannot be restored.\n\nFails with `409` (`FORM_NOT_ACTIVE`) for a `draft` or `paused` form and leaves its status unchanged, and\nwith `409` (`FORM_WAS_NEVER_PUBLISHED`) when the form has no published design to go back to.",
+                "operationId": "reach_discardFormChangesV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/profileUuid"
+                    },
+                    {
+                        "$ref": "#/components/parameters/formUuid"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Reach.V1.Forms.FormResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -20903,6 +20942,48 @@
                 }
             }
         },
+        "/api/reach/v1/profiles/{profileUuid}/forms/{formUuid}/publish": {
+            "post": {
+                "tags": [
+                    "Reach: Forms"
+                ],
+                "summary": "Publish form",
+                "description": "Make the latest saved design of an `active` form the one visitors get.\n\nThe form stays `active` and keeps accepting submissions during the call. A form whose latest design is\nalready published is left as it is. Use it after saving a design with the update form template\noperation while the form is live, or when the form details report `has_unpublished_changes`.\n\nFails with `409` (`FORM_NOT_ACTIVE`) for a `draft` or `paused` form and leaves its status unchanged; to\ntake such a form live, set its status to `active` with the update form operation, which also publishes\nits latest design. Fails with `409` (`FORM_HAS_NO_LATEST_TEMPLATE`) when the form has no saved design,\nand with `422` when the design is incomplete or the popup settings are invalid.",
+                "operationId": "reach_publishFormV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/profileUuid"
+                    },
+                    {
+                        "$ref": "#/components/parameters/formUuid"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Reach.V1.Forms.FormResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Common.Response.ConflictResponse"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
         "/api/reach/v1/profiles/{profileUuid}/forms/{formUuid}/tags": {
             "post": {
                 "tags": [
@@ -21008,7 +21089,7 @@
                     "Reach: Forms"
                 ],
                 "summary": "Update form template",
-                "description": "Save `content` as the latest design of a form and return the stored version.\n\nThe HTML is sanitized and, unless the plan allows removing it, the Reach signature is added. Visitors\nsubmit the form with an `email` field (required) and optional `name`, `surname` and `phone`. After\nsanitizing, the design must contain a form container (`data-reach-form`), an email input\n(`data-reach-field=\"email\"`) and a submit button (`data-reach-submit`); otherwise the request fails\nwith `422` and `errors.content` lists `missing_form_container`, `missing_email_field` and/or\n`missing_submit_button`.\n\nA `draft` or `paused` form stays unreachable until its status is set to `active`, which publishes this\ndesign. On a form that is already `active` the saved design is not public until the form is paused and\nset to `active` again. Saving a design does not consume AI credits.",
+                "description": "Save `content` as the latest design of a form and return the stored version.\n\nThe HTML is sanitized and, unless the plan allows removing it, the Reach signature is added. Visitors\nsubmit the form with an `email` field (required) and optional `name`, `surname` and `phone`. After\nsanitizing, the design must contain a form container (`data-reach-form`), an email input\n(`data-reach-field=\"email\"`) and a submit button (`data-reach-submit`); otherwise the request fails\nwith `422` and `errors.content` lists `missing_form_container`, `missing_email_field` and/or\n`missing_submit_button`.\n\nA `draft` or `paused` form stays unreachable until its status is set to `active`, which publishes this\ndesign. On a form that is already `active` the saved design is not public until you call the publish\nform operation. Saving a design does not consume AI credits.",
                 "operationId": "reach_updateFormTemplateV1",
                 "parameters": [
                     {
@@ -48687,8 +48768,23 @@
                         ],
                         "example": "form"
                     },
+                    "has_unpublished_changes": {
+                        "description": "True when the latest saved design, or for a popup its latest saved settings, is not what visitors\nget. Take the changes live with the publish form operation, or drop them with the discard form\nchanges operation.",
+                        "type": "boolean",
+                        "example": false
+                    },
                     "template": {
                         "$ref": "#/components/schemas/Reach.V1.Forms.FormTemplateDetailsResource"
+                    },
+                    "embed": {
+                        "$ref": "#/components/schemas/Reach.V1.Forms.FormEmbedResource"
+                    },
+                    "fields": {
+                        "description": "Custom contact fields the published design submits, in the order they appear. Built-in inputs\n(email, name, surname, phone) are not listed. Empty when the form has never been published.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reach.V1.Forms.FormFieldResource"
+                        }
                     },
                     "tags": {
                         "description": "Tags applied to every contact this form captures.",
@@ -48707,6 +48803,46 @@
                         "format": "date-time",
                         "example": "2025-03-04T09:12:07Z",
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Reach.V1.Forms.FormEmbedResource": {
+                "description": "Code to paste into a website to show this form. Add `script` once to the main template of the site,\nbefore the `</body>` tag. For a form, also place `container` wherever the form should appear. A popup\nneeds only `script`, so `container` is null.",
+                "properties": {
+                    "script": {
+                        "type": "string",
+                        "example": "<script src=\"https://cdn-reach.hostinger.com/js/embed.js\"></script>"
+                    },
+                    "container": {
+                        "type": "string",
+                        "example": "<div data-reach-form=\"458fb512-746e-4bea-8241-648381b164c4\"></div>",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Reach.V1.Forms.FormFieldResource": {
+                "description": "A custom contact field the published form design submits.",
+                "properties": {
+                    "uuid": {
+                        "type": "string",
+                        "example": "6b2f9c4e-1d3a-4e5b-8c7d-9e0f1a2b3c4d"
+                    },
+                    "label": {
+                        "type": "string",
+                        "example": "Company size"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "text",
+                            "number",
+                            "date",
+                            "single_choice",
+                            "multi_choice"
+                        ],
+                        "example": "single_choice"
                     }
                 },
                 "type": "object"
@@ -48801,7 +48937,7 @@
                 "type": "object"
             },
             "Reach.V1.Forms.FormTemplateDetailsResource": {
-                "description": "The rendered form template. There is no ready-made embed snippet - either serve the HTML behind\n`url` or build your own embed around the form uuid. All fields stay null until the template has\nbeen generated.",
+                "description": "The rendered form template. To show the form on a website, use `embed` instead. This is the version\nvisitors get: saved changes that are not published yet are not reflected here. A form that has never\nbeen published falls back to its latest saved version. All fields stay null until the template has\nbeen generated.",
                 "properties": {
                     "uuid": {
                         "type": "string",
