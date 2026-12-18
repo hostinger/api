@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "10.1.0",
+        "version": "10.1.1",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -22781,6 +22781,42 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/VPS.V1.Action.OngoingActionResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/vps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}": {
+            "delete": {
+                "tags": [
+                    "VPS: Backups"
+                ],
+                "summary": "Delete backup",
+                "description": "Permanently delete a backup of a specified virtual machine.\n\nOnly the selected backup is removed: the virtual machine keeps running and its other backups stay restorable.\n**A deleted backup cannot be restored or recovered.**\n\nThe backup disappears from the backup list as soon as the request is accepted, and the returned action\ntracks the deletion. If the deletion fails, the action is marked as failed and the backup reappears.\n\nThe request is refused while another action, such as a backup creation or restore, is running on the\nvirtual machine, and while the virtual machine is suspended for abuse or a security reason.\n\nUse [Get backups](/#tag/vps-backups/GET/api/vps/v1/virtual-machines/{virtualMachineId}/backups) first to\nfind the backup ID, and confirm the backup's date and size with the user before deleting it.",
+                "operationId": "VPS_deleteBackupV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/virtualMachineId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/backupId"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VPS.V1.Action.ActionResource"
                                 }
                             }
                         }
@@ -52760,7 +52796,7 @@
         },
         {
             "name": "VPS: Backups",
-            "description": "Safeguard your data by managing backups. You can list\navailable backups or restore a virtual machine from a backup.",
+            "description": "Safeguard your data by managing backups. You can list\navailable backups, restore a virtual machine from a backup,\nor permanently delete a backup.",
             "x-displayName": "Backups",
             "x-parent": "VPS"
         },
