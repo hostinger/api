@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "10.1.3",
+        "version": "10.1.4",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -21138,7 +21138,7 @@
                     "Reach: Profiles"
                 ],
                 "summary": "List Profiles",
-                "description": "This endpoint returns all profiles available to the client, including their basic information.\n\nProfiles are grouped by plan. To add a profile to a plan, use the create profile endpoint with\nthe plan's `resource_id`; to rename one, use the rename profile endpoint.",
+                "description": "This endpoint returns the client's Reach plans (subscriptions), not profiles. Each plan lists its\nprofiles, from zero up to `limits.profiles_limit`, in its `profiles` array. The plan's `status`\n(`active`, `suspended` or `deleted`) applies to every profile in that plan; profiles have no status\nof their own. To count profiles, add up the lengths of the `profiles` arrays across all plans.\n\nTo add a profile to a plan, use the create profile endpoint with the plan's `resource_id`; to\nrename one, use the rename profile endpoint.",
                 "operationId": "reach_listProfilesV1",
                 "responses": {
                     "200": {
@@ -49460,6 +49460,7 @@
                 }
             },
             "Reach.V1.Profiles.ProfileResource": {
+                "description": "A Reach plan (subscription) and the profiles it holds. Despite the schema name, each item is a plan.",
                 "properties": {
                     "limits": {
                         "properties": {
@@ -49501,10 +49502,12 @@
                         "example": 44340307
                     },
                     "status": {
+                        "description": "Plan status: `active`, `suspended` or `deleted`. Applies to every profile in `profiles`;\nprofiles have no status of their own.",
                         "type": "string",
                         "example": "active"
                     },
                     "profiles": {
+                        "description": "Profiles on this plan, from zero up to `limits.profiles_limit`.",
                         "type": "array",
                         "items": {
                             "properties": {
