@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "10.1.4",
+        "version": "10.1.5",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -10325,7 +10325,7 @@
                     "Hosting: Databases"
                 ],
                 "summary": "Change database password",
-                "description": "Changes the password for the specified database user.\n\nThe database name must be the full name returned by the list databases endpoint.\nThe password must also be updated in any website configuration that uses this database.",
+                "description": "Changes the password for the specified database user.\n\nThe database name must be the full name returned by the list databases endpoint.\nWordPress installations that use this database get the new password written to their wp-config.php\nin the background, shortly after this call returns.\nThis update is best effort and the response does not report its result,\nso check that each WordPress site still connects to the database.\nAny other website configuration that uses this database must be updated separately.",
                 "operationId": "hosting_changeDatabasePasswordV1",
                 "parameters": [
                     {
