@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "10.2.0",
+        "version": "10.3.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -9848,6 +9848,125 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/gpu/v1/llm-instances": {
+            "post": {
+                "tags": [
+                    "GPU: Instances"
+                ],
+                "summary": "Create LLM instance",
+                "description": "Create a new GPU instance with a preinstalled LLM.\n\nPick `llm_model_variant_id` from the LLM model variant list and `pool_group_id` from the `pool_groups` of\nthat variant. The instance runs on the cheapest available instance type in the group. Your account must\nhave enough credits to run the instance for its first hour.\n\nThe instance is created asynchronously: a successful request returns immediately, and the instance\nappears in the instance list while its `status` moves from `created` through `creating` to `running`.\n\nThe model is installed after the instance reaches `running`; the instance is ready once its `action_lock`\nis `unlocked`. The services of the model are exposed automatically on randomly assigned public ports, so\nget their `hostname` and `external_port` from the exposed services list. If the service is Open WebUI,\nsign up right away: the first account created on it becomes the administrator.\n\nUse this endpoint to deploy a ready-to-use LLM on a GPU.",
+                "operationId": "GPU_createLLMInstanceV1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GPU.V1.LlmInstance.StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Success empty response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/gpu/v1/llm-models": {
+            "get": {
+                "tags": [
+                    "GPU: Catalog"
+                ],
+                "summary": "Get LLM model list",
+                "description": "Retrieve the LLM models that can be run on a GPU instance, popular models first.\n\nEach model carries the lowest hourly price among its variants, in credit cents (100 = 1 credit).\n\nUse this endpoint to choose a model before listing its variants.",
+                "operationId": "GPU_getLLMModelListV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/gpu_locale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GPU.V1.LlmModel.LlmModelCollection"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Common.Response.ErrorResponse"
+                    }
+                }
+            }
+        },
+        "/api/gpu/v1/llm-models/{llmModelId}/variants": {
+            "get": {
+                "tags": [
+                    "GPU: Catalog"
+                ],
+                "summary": "Get LLM model variant list",
+                "description": "Retrieve the variants of a specified LLM model, ordered by parameter count.\n\nEach variant lists the GPU groups it is sold on, cheapest first, with whether it can be booked there\nright now and the lowest hourly price in credit cents (100 = 1 credit).\n\nUse this endpoint to pick a model size and the GPU to run it on.",
+                "operationId": "GPU_getLLMModelVariantListV1",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/llmModelId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/gpu_locale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GPU.V1.LlmModel.VariantCollection"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
                     },
                     "401": {
                         "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
@@ -30631,6 +30750,44 @@
                 },
                 "type": "object"
             },
+            "GPU.V1.LlmInstance.StoreRequest": {
+                "required": [
+                    "llm_model_variant_id",
+                    "pool_group_id",
+                    "name"
+                ],
+                "properties": {
+                    "llm_model_variant_id": {
+                        "description": "LLM model variant ID from the LLM model variant list",
+                        "type": "integer",
+                        "example": 42
+                    },
+                    "pool_group_id": {
+                        "description": "GPU pool group ID from the `pool_groups` of the selected variant",
+                        "type": "integer",
+                        "example": 232
+                    },
+                    "name": {
+                        "description": "Instance name, unique among your instances. Letters, numbers, dashes and underscores only",
+                        "type": "string",
+                        "maxLength": 128,
+                        "minLength": 3,
+                        "pattern": "^[A-Za-z0-9_-]+$",
+                        "example": "my-llm-1"
+                    },
+                    "public_keys": {
+                        "description": "SSH public keys to add to the instance",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "maxLength": 2048,
+                            "example": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA user@laptop"
+                        },
+                        "maxItems": 10
+                    }
+                },
+                "type": "object"
+            },
             "Horizons.V1.Websites.CreateWebsiteRequest": {
                 "required": [
                     "message"
@@ -41689,6 +41846,152 @@
                     },
                     "ssh_keys": {
                         "$ref": "#/components/schemas/GPU.V1.SshKey.SshKeyCollection"
+                    }
+                },
+                "type": "object"
+            },
+            "GPU.V1.LlmModel.LlmModelCollection": {
+                "description": "Array of [`GPU.V1.LlmModel.LlmModelResource`](#model/gpuv1llmmodelllmmodelresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/GPU.V1.LlmModel.LlmModelResource"
+                }
+            },
+            "GPU.V1.LlmModel.LlmModelResource": {
+                "properties": {
+                    "id": {
+                        "description": "LLM model ID",
+                        "type": "integer",
+                        "example": 7
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Llama 4"
+                    },
+                    "provider": {
+                        "type": "string",
+                        "example": "Meta"
+                    },
+                    "capabilities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "tools",
+                                "thinking",
+                                "vision",
+                                "sound",
+                                "embedding",
+                                "decision"
+                            ]
+                        },
+                        "example": [
+                            "tools",
+                            "thinking"
+                        ]
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "General-purpose chat model",
+                        "nullable": true
+                    },
+                    "is_popular": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "min_price_per_hour": {
+                        "description": "Lowest hourly price among the model variants, in credit cents (100 = 1 credit)",
+                        "type": "integer",
+                        "example": 65,
+                        "nullable": true
+                    },
+                    "dark_image_id": {
+                        "description": "Dark theme icon image ID",
+                        "type": "string",
+                        "example": "hgpu-llm-icon-llama-dark",
+                        "nullable": true
+                    },
+                    "light_image_id": {
+                        "description": "Light theme icon image ID",
+                        "type": "string",
+                        "example": "hgpu-llm-icon-llama-light",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "GPU.V1.LlmModel.VariantCollection": {
+                "description": "Array of [`GPU.V1.LlmModel.VariantResource`](#model/gpuv1llmmodelvariantresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/GPU.V1.LlmModel.VariantResource"
+                }
+            },
+            "GPU.V1.LlmModel.VariantPoolGroupCollection": {
+                "description": "Array of [`GPU.V1.LlmModel.VariantPoolGroupResource`](#model/gpuv1llmmodelvariantpoolgroupresource)",
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/GPU.V1.LlmModel.VariantPoolGroupResource"
+                }
+            },
+            "GPU.V1.LlmModel.VariantPoolGroupResource": {
+                "properties": {
+                    "id": {
+                        "description": "GPU pool group ID, used as `pool_group_id` when creating an LLM instance",
+                        "type": "integer",
+                        "example": 232
+                    },
+                    "name": {
+                        "description": "GPU model",
+                        "type": "string",
+                        "example": "NVIDIA RTX 4090"
+                    },
+                    "is_available": {
+                        "description": "Whether the variant can be booked on this GPU group right now",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "min_price_per_hour": {
+                        "description": "Lowest hourly price on this GPU group, in credit cents (100 = 1 credit)",
+                        "type": "integer",
+                        "example": 65,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "GPU.V1.LlmModel.VariantResource": {
+                "properties": {
+                    "id": {
+                        "description": "LLM model variant ID",
+                        "type": "integer",
+                        "example": 42
+                    },
+                    "model_tag": {
+                        "type": "string",
+                        "example": "llama4:7b"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Suitable for everyday AI tasks with lower GPU usage.",
+                        "nullable": true
+                    },
+                    "parameter_count": {
+                        "type": "integer",
+                        "example": 7000000000
+                    },
+                    "context_length": {
+                        "description": "Context window in tokens",
+                        "type": "integer",
+                        "example": 131072
+                    },
+                    "size": {
+                        "description": "Model size in bytes",
+                        "type": "integer",
+                        "example": 7516192768
+                    },
+                    "pool_groups": {
+                        "$ref": "#/components/schemas/GPU.V1.LlmModel.VariantPoolGroupCollection"
                     }
                 },
                 "type": "object"
@@ -52845,6 +53148,28 @@
                     "example": 6325
                 }
             },
+            "llmModelId": {
+                "name": "llmModelId",
+                "in": "path",
+                "description": "LLM model ID",
+                "required": true,
+                "schema": {
+                    "type": "integer",
+                    "example": 7
+                }
+            },
+            "gpu_locale": {
+                "name": "locale",
+                "in": "query",
+                "description": "Language of the returned `description` fields, as language_COUNTRY. A description without a translation is returned in English.",
+                "required": false,
+                "schema": {
+                    "type": "string",
+                    "default": "en_US",
+                    "pattern": "^[a-z]{2}_[A-Z]{2}$",
+                    "example": "en_US"
+                }
+            },
             "poolId": {
                 "name": "poolId",
                 "in": "path",
@@ -54953,13 +55278,13 @@
         },
         {
             "name": "GPU: Catalog",
-            "description": "Browse the GPU catalog before creating an instance. Pools are\nGPU accelerators served from a single region, grouped by GPU\nmodel. Each pool offers instance types with their CPU, memory,\nstorage and hourly price, and every instance type lists the OS\ntemplates that can be installed on it.",
+            "description": "Browse the GPU catalog before creating an instance. Pools are\nGPU accelerators served from a single region, grouped by GPU\nmodel. Each pool offers instance types with their CPU, memory,\nstorage and hourly price, and every instance type lists the OS\ntemplates that can be installed on it. LLM models list their\nvariants and the GPU groups each variant can run on.",
             "x-displayName": "Catalog",
             "x-parent": "GPU"
         },
         {
             "name": "GPU: Instances",
-            "description": "Create, view, monitor and delete GPU instances. An instance runs\nthe chosen OS template on a GPU pool instance type and is billed\nhourly. Creating and deleting run asynchronously; poll the\ninstance to follow its `status`.",
+            "description": "Create, view, monitor and delete GPU instances. An instance runs\nthe chosen OS template on a GPU pool instance type, or a\npreinstalled LLM on a GPU group, and is billed hourly. Creating\nand deleting run asynchronously; poll the instance to follow\nits `status`.",
             "x-displayName": "Instances",
             "x-parent": "GPU"
         },
