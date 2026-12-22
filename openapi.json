@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "10.1.8",
+        "version": "10.2.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -12329,7 +12329,7 @@
                     "Hosting: Git"
                 ],
                 "summary": "Update Git auto-deployment settings",
-                "description": "Creates or replaces the Git auto-deployment settings of the website: repository, branch, the\ndirectory under the document root to deploy into, and `is_enabled`. Send the full set;\n`is_enabled` defaults to true and `directory` to the document root. `installation_uuid` must\nbe an installation from `List Git installations` that belongs to the same customer as the\nwebsite.\n\nFor PHP and static websites, saving with `is_enabled` true deploys the branch right away and\nevery later push to that branch deploys again. Follow each deployment with\n`List Git auto-deployments`. For Node.js and Website Builder websites saving does not clone\nanything. On a Node.js website start the first deploy with\n`Start Node.js build` using `source_type` `git`; pushes then trigger new builds with the build\nsettings stored for the website.",
+                "description": "Creates or replaces the Git auto-deployment settings of the website: repository, branch, the\ndirectory under the document root to deploy into, and `is_enabled`. Send the full set;\n`is_enabled` defaults to true and `directory` to the document root. `installation_uuid` must\nbe an installation from `List Git installations` that belongs to the same customer as the\nwebsite.\n\nFor PHP and static websites, saving with `is_enabled` true deploys the branch right away and\nevery later push to that branch deploys again. Follow each deployment with\n`List Git auto-deployments`. For Node.js and Website Builder websites saving does not clone\nanything. On a Node.js website start the first deploy with\n`Start Node.js build` using `source_type` `git`; pushes then trigger new builds with the build\nsettings stored for the website.\n\nWARNING: a PHP or static deploy deletes the files already in the target folder and cannot be\nundone. Ask the user before connecting a repository to a website or folder that has content.\nSuch a save is also rejected with 422 until `overwrite` is true: send it only after the user\nagreed.",
                 "operationId": "hosting_updateGitAutoDeploymentSettingsV1",
                 "parameters": [
                     {
@@ -12927,7 +12927,7 @@
                     "Hosting: NodeJS"
                 ],
                 "summary": "Start Node.js build",
-                "description": "Start a Node.js build process using files already present on the website's file storage.\n\nWARNING: on success this overwrites the website's existing contents and cannot be\nundone — verify this is intended before calling this endpoint.\n\nWith `source_type` `archive`, `source_options.archive_path` must point to an existing\narchive file on the server (relative to the website document root). Use the\n`Generate Upload URL` endpoint to obtain credentials and upload the archive first. To\nauto-detect build settings from an archive before starting, first call the\n`Get Node.js Build Settings from Archive` endpoint. Send `source_options.message` with a\nshort summary of what changed; it labels the deployment in the website's deployment\nhistory, which otherwise shows only the archive file name.\n\nWith `source_type` `git`, `source_options` carries `owner`, `repository`, `branch` and\n`installation_uuid`. Take the installation from `List Git installations` and the owner and\nrepository from `List Git installation repositories`; the branch is cloned at its current\nhead. The installation must belong to the same customer as the website.\n\nOf the request body fields only `node_version`, `source_type` and `source_options` are\nrequired. Leave out `app_type`, `root_directory`, `output_directory` or `build_script` when\nthe application does not need it: a server with no build step, for example, sends `app_type`\nand `entry_file` but no `build_script` or `output_directory`. They are not filled in from\nthe stored build settings, so send each one the application needs on every build.\n\nThe returned build `uuid` can be used to poll progress and retrieve logs via\nthe `Get Node.js Build Logs` endpoint.",
+                "description": "Start a Node.js build process using files already present on the website's file storage.\n\nWARNING: on success this overwrites the website's existing contents and cannot be\nundone — verify this is intended before calling this endpoint. A `git` build on a website\nthat has files and no completed Node.js build yet is also rejected with 422 until\n`overwrite` is true: send it only after the user agreed.\n\nWith `source_type` `archive`, `source_options.archive_path` must point to an existing\narchive file on the server (relative to the website document root). Use the\n`Generate Upload URL` endpoint to obtain credentials and upload the archive first. To\nauto-detect build settings from an archive before starting, first call the\n`Get Node.js Build Settings from Archive` endpoint. Send `source_options.message` with a\nshort summary of what changed; it labels the deployment in the website's deployment\nhistory, which otherwise shows only the archive file name.\n\nWith `source_type` `git`, `source_options` carries `owner`, `repository`, `branch` and\n`installation_uuid`. Take the installation from `List Git installations` and the owner and\nrepository from `List Git installation repositories`; the branch is cloned at its current\nhead. The installation must belong to the same customer as the website.\n\nOf the request body fields only `node_version`, `source_type` and `source_options` are\nrequired. Leave out `app_type`, `root_directory`, `output_directory` or `build_script` when\nthe application does not need it: a server with no build step, for example, sends `app_type`\nand `entry_file` but no `build_script` or `output_directory`. They are not filled in from\nthe stored build settings, so send each one the application needs on every build.\n\nThe returned build `uuid` can be used to poll progress and retrieve logs via\nthe `Get Node.js Build Logs` endpoint.",
                 "operationId": "hosting_startNode.jsBuildV1",
                 "parameters": [
                     {
@@ -31152,6 +31152,12 @@
                         "type": "boolean",
                         "default": true,
                         "example": true
+                    },
+                    "overwrite": {
+                        "description": "Whether the files already in the target folder may be deleted; this cannot be undone. A PHP\nor static deploy deletes everything in the target folder except `.env`, subdomain folders\nand paths matched by the `.gitignore` of the repository. When false (default), a save with\n`is_enabled` true is rejected with 422 when the target folder has files, unless the same\nrepository and folder are already saved with `is_enabled` true; a folder with only\n`default.php` or hidden files counts as empty. Send true only after the user agreed to\nreplace those files.",
+                        "type": "boolean",
+                        "default": false,
+                        "example": false
                     }
                 },
                 "type": "object"
@@ -31554,6 +31560,12 @@
                         ],
                         "example": "node",
                         "nullable": true
+                    },
+                    "overwrite": {
+                        "description": "Whether the files already on the website may be deleted; this cannot be undone. The first\nNode.js build of a website replaces everything in its document root. When false (default),\na `git` build on a website that has files and no completed Node.js build yet is rejected\nwith 422; a website with only `default.php` or hidden files counts as empty. Send true\nonly after the user agreed to replace those files. Not needed for `archive` builds.",
+                        "type": "boolean",
+                        "default": false,
+                        "example": false
                     },
                     "source_type": {
                         "description": "Where the files come from: `archive` (an uploaded archive on the website) or `git`\n(a branch of a repository reachable through a Git installation).",
