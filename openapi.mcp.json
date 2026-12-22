@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "10.3.0",
+        "version": "10.3.1",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -42719,14 +42719,14 @@
                         "nullable": true
                     },
                     "last_scan_start": {
-                        "description": "When the last scan started. `null` when not known or when `malware_service` is `imunify`.",
+                        "description": "When the last scan started. `null` when the scanner does not report scan times.",
                         "type": "string",
                         "format": "date-time",
                         "example": "2026-11-24T03:11:47Z",
                         "nullable": true
                     },
                     "last_scan_end": {
-                        "description": "When the last scan ended. `null` when not known. When `malware_service` is `imunify` it is\nan approximate recent time, not the end of one scan.",
+                        "description": "When the last scan ended. `null` when the scanner does not report scan times.",
                         "type": "string",
                         "format": "date-time",
                         "example": "2026-11-24T05:56:16Z",
