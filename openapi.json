@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "10.4.1",
+        "version": "11.0.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -2803,7 +2803,7 @@
                     "Billing: Subscriptions"
                 ],
                 "summary": "Estimate subscription upgrade",
-                "description": "Estimate the price of upgrading a subscription to another plan.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The estimate\nincludes discounts, the coupon and tax. The credit for the unused time of\nthe current plan is in `credits_applied` for most plans and in `discount`\nfor others; `amount_due` already accounts for it and is what the\n[upgrade endpoint](#tag/billing-subscriptions) charges for the same request.\n\nThe estimate uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nUse this endpoint to show the customer the price before upgrading.",
+                "description": "Estimate the price of upgrading a subscription to another plan.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The estimate\nincludes discounts, the coupon and tax. The credit for the unused time of\nthe current plan is in `credits_applied` for most plans and in `discount`\nfor others; `amount_due` already accounts for it and is what an upgrade\nwith the same request costs.\n\nThe estimate uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nUse this endpoint to show the customer the price before upgrading.",
                 "operationId": "billing_estimateSubscriptionUpgradeV1",
                 "parameters": [
                     {
@@ -37788,7 +37788,7 @@
                         "example": 2868
                     },
                     "amount_due": {
-                        "description": "`total` minus `credits_applied`: the amount charged to the payment method when the upgrade is ordered, in cents",
+                        "description": "`total` minus `credits_applied`: the amount to pay for the upgrade, in cents",
                         "type": "integer",
                         "example": 5829
                     }

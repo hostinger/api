@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "10.4.1",
+        "version": "11.0.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -2470,20 +2470,20 @@
                 }
             }
         },
-        "/api/billing/v1/orders": {
+        "/api/billing/v1/orders/payment-link": {
             "post": {
                 "tags": [
                     "Billing: Orders"
                 ],
-                "summary": "Create purchase order",
-                "description": "Create a purchase order for any Hostinger product.\n\nThis unified endpoint places an order for one or more catalog items and\nworks across all Hostinger products, leveraging the existing billing\ninfrastructure. Use the [catalog endpoint](#tag/billing-catalog) to look\nup the `item_id` values available for purchase.\n\nDomain registration items need the domain name in `metadata.domain`. Once the order\ncompletes, register the domain with `Complete domain setup`.\n\nOrdering a Managed apps plan (catalog category `MANAGED_APPS`) creates a virtual machine that\nwaits for setup. The order response does not include the virtual machine ID: find the new virtual\nmachine with Managed apps `List virtual machines`, which lists newest first, as the first one in the\n`initial` state, and use its `id` (not the subscription ID) as `virtualMachineId`. Finish with\n`Setup virtual machine`: `data_center_id` is required; leave out `catalog_application_id` for an\nempty Debian 13 virtual machine with Docker.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the order will\ncomplete asynchronously once the payment is confirmed.\n\nThis endpoint only places the order. Product-specific provisioning\n(e.g. VPS setup or domain registration) is not performed here — once the\norder completes, use the relevant product endpoints or\n[hPanel](https://hpanel.hostinger.com/) to finalize setup.\n\nUse this endpoint to purchase any product available in the catalog.",
-                "operationId": "billing_createPurchaseOrderV1",
+                "summary": "Create purchase payment link",
+                "description": "Create an unpaid order for one or more catalog items and get a link where the user pays for it.\n\nThis endpoint charges nothing. It creates a regular order awaiting payment and returns its\n`payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price\nbefore credits, and `amount_due` is `total` minus applied credits, the amount the user pays.\nTell the user the `amount_due` (and the `total` when credits lower it) and give them the `payment_url`:\nthey open it, sign in to Hostinger if asked, and pay there. The order completes only after they pay.\nUnpaid orders are cancelled after 7 days.\n\nUse the [catalog endpoint](#tag/billing-catalog) to look up `item_id` values. Domain registration\nitems need the domain name in `metadata.domain`.\n\nAn order with nothing to pay, for example one a coupon or account credits fully cover, is rejected\nwith `422`: the user completes it in [hPanel](https://hpanel.hostinger.com/).\n\nAfter the user has paid:\n- For a domain, register it with `Complete domain setup`.\n- For a Managed apps plan (catalog category `MANAGED_APPS`), find the new virtual machine with\n  Managed apps `List virtual machines` (newest first, the first one in the `initial` state) and finish\n  with `Setup virtual machine`.\n- Other products appear in `Get subscription list` once paid.",
+                "operationId": "billing_createPurchasePaymentLinkV1",
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Billing.V1.Order.PurchaseRequest"
+                                "$ref": "#/components/schemas/Billing.V1.Order.PurchasePaymentLinkRequest"
                             }
                         }
                     }
@@ -2494,17 +2494,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Billing.V1.Order.OrderResource"
-                                }
-                            }
-                        }
-                    },
-                    "202": {
-                        "description": "Payment is being processed, the order will complete asynchronously",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Billing.V1.Order.PaymentProcessingResource"
+                                    "$ref": "#/components/schemas/Billing.V1.Order.PaymentLinkOrderResource"
                                 }
                             }
                         }
@@ -2771,46 +2761,26 @@
                 }
             }
         },
-        "/api/billing/v1/subscriptions/{subscriptionId}/renew": {
+        "/api/billing/v1/subscriptions/{subscriptionId}/renew/payment-link": {
             "post": {
                 "tags": [
                     "Billing: Subscriptions"
                 ],
-                "summary": "Renew subscription",
-                "description": "Create a renewal order for an existing Hostinger subscription.\n\nThis endpoint places a renewal order for a single subscription, leveraging\nthe existing billing infrastructure. Use the\n[subscriptions endpoint](#tag/billing-subscriptions) to look up the\n`subscriptionId` values available for renewal.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the renewal will\ncomplete asynchronously once the payment is confirmed.\n\nUse this endpoint to renew any subscription available in your account.",
-                "operationId": "billing_renewSubscriptionV1",
+                "summary": "Create renewal payment link",
+                "description": "Create an unpaid renewal order for one subscription and get a link where the user pays for it.\n\nThis endpoint charges nothing. It creates a regular order awaiting payment and returns its\n`payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price\nbefore credits, and `amount_due` is `total` minus applied credits, the amount the user pays.\nTell the user the `amount_due` (and the `total` when credits lower it) and give them the `payment_url`:\nthey open it, sign in to Hostinger if asked, and pay there. The order completes only after they pay.\nUnpaid orders are cancelled after 7 days.\n\nUse the [subscriptions endpoint](#tag/billing-subscriptions) to find the `subscriptionId`. Coupons are\nnot accepted for renewals.\n\nAn order with nothing to pay, for example one account credits fully cover, is rejected with `422`:\nthe user completes it in [hPanel](https://hpanel.hostinger.com/).",
+                "operationId": "billing_createRenewalPaymentLinkV1",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/subscriptionId"
                     }
                 ],
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Billing.V1.Subscription.Renewal.RenewRequest"
-                            }
-                        }
-                    }
-                },
                 "responses": {
                     "200": {
                         "description": "Success response",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Billing.V1.Order.OrderResource"
-                                }
-                            }
-                        }
-                    },
-                    "202": {
-                        "description": "Payment is being processed, the order will complete asynchronously",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Billing.V1.Order.PaymentProcessingResource"
+                                    "$ref": "#/components/schemas/Billing.V1.Order.PaymentLinkOrderResource"
                                 }
                             }
                         }
@@ -2833,7 +2803,7 @@
                     "Billing: Subscriptions"
                 ],
                 "summary": "Estimate subscription upgrade",
-                "description": "Estimate the price of upgrading a subscription to another plan.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The estimate\nincludes discounts, the coupon and tax. The credit for the unused time of\nthe current plan is in `credits_applied` for most plans and in `discount`\nfor others; `amount_due` already accounts for it and is what the\n[upgrade endpoint](#tag/billing-subscriptions) charges for the same request.\n\nThe estimate uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nUse this endpoint to show the customer the price before upgrading.",
+                "description": "Estimate the price of upgrading a subscription to another plan.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The estimate\nincludes discounts, the coupon and tax. The credit for the unused time of\nthe current plan is in `credits_applied` for most plans and in `discount`\nfor others; `amount_due` already accounts for it and is what an upgrade\nwith the same request costs.\n\nThe estimate uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nUse this endpoint to show the customer the price before upgrading.",
                 "operationId": "billing_estimateSubscriptionUpgradeV1",
                 "parameters": [
                     {
@@ -2873,14 +2843,14 @@
                 }
             }
         },
-        "/api/billing/v1/subscriptions/{subscriptionId}/upgrade": {
+        "/api/billing/v1/subscriptions/{subscriptionId}/upgrade/payment-link": {
             "post": {
                 "tags": [
                     "Billing: Subscriptions"
                 ],
-                "summary": "Upgrade subscription",
-                "description": "Upgrade a subscription to another plan and charge the difference.\nThis places a real order and charges the payment method. First call the\n[upgrade estimate endpoint](#tag/billing-subscriptions) with the same\nrequest, show the customer its `amount_due`, and get their confirmation\nbefore calling.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions).\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nThe order uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nIf the response is `202 Accepted`, the payment is still being processed and the upgrade will\ncomplete asynchronously once the payment is confirmed.\n\nUse this endpoint to move a subscription to a higher plan.",
-                "operationId": "billing_upgradeSubscriptionV1",
+                "summary": "Create upgrade payment link",
+                "description": "Create an unpaid order that upgrades a subscription to another plan and get a link where the user\npays for it.\n\nThis endpoint charges nothing. It creates a regular order awaiting payment and returns its\n`payment_url`, its price and its `order_id`. Prices are in cents, in `currency`: `total` is the price\nbefore credits, and `amount_due` is `total` minus applied credits, the amount the user pays.\nTell the user the `amount_due` (and the `total` when credits lower it) and give them the `payment_url`:\nthey open it, sign in to Hostinger if asked, and pay there. The order completes only after they pay.\nUnpaid orders are cancelled after 7 days.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The order uses the plan's standard upgrade\nprice; personal offers shown in hPanel do not apply.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with unpaid invoices, or an\ninvalid coupon is rejected with `422`. So is an order with nothing to pay, for example one a coupon\nor account credits fully cover: the user completes it in [hPanel](https://hpanel.hostinger.com/).",
+                "operationId": "billing_createUpgradePaymentLinkV1",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/subscriptionId"
@@ -2891,7 +2861,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Billing.V1.Subscription.Upgrade.UpgradeRequest"
+                                "$ref": "#/components/schemas/Billing.V1.Subscription.Upgrade.EstimateRequest"
                             }
                         }
                     }
@@ -2902,17 +2872,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Billing.V1.Order.OrderResource"
-                                }
-                            }
-                        }
-                    },
-                    "202": {
-                        "description": "Payment is being processed, the order will complete asynchronously",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Billing.V1.Order.PaymentProcessingResource"
+                                    "$ref": "#/components/schemas/Billing.V1.Order.PaymentLinkOrderResource"
                                 }
                             }
                         }
@@ -27283,16 +27243,11 @@
                 },
                 "type": "object"
             },
-            "Billing.V1.Order.PurchaseRequest": {
+            "Billing.V1.Order.PurchasePaymentLinkRequest": {
                 "required": [
                     "items"
                 ],
                 "properties": {
-                    "payment_method_id": {
-                        "description": "Payment method ID, default will be used if not provided",
-                        "type": "integer",
-                        "example": 1327362
-                    },
                     "items": {
                         "description": "Catalog price items to purchase",
                         "type": "array",
@@ -27304,7 +27259,7 @@
                                 "item_id": {
                                     "description": "Catalog price item ID",
                                     "type": "string",
-                                    "example": "hostingercom-vps-kvm2-usd-1m"
+                                    "example": "hostingercom-hosting-premium-usd-1y"
                                 },
                                 "quantity": {
                                     "description": "Quantity to purchase",
@@ -27362,25 +27317,6 @@
                 },
                 "type": "object"
             },
-            "Billing.V1.Subscription.Renewal.RenewRequest": {
-                "properties": {
-                    "payment_method_id": {
-                        "description": "Payment method ID, default will be used if not provided",
-                        "type": "integer",
-                        "example": 1327362
-                    },
-                    "coupons": {
-                        "description": "Discount coupon codes",
-                        "type": "array",
-                        "items": {
-                            "example": [
-                                "Coupon 3"
-                            ]
-                        }
-                    }
-                },
-                "type": "object"
-            },
             "Billing.V1.Subscription.Upgrade.EstimateRequest": {
                 "required": [
                     "item_price_id"
@@ -27395,38 +27331,6 @@
                         "description": "Quantity of the target plan. Defaults to 1; it cannot be lower than the current quantity",
                         "type": "integer",
                         "example": 1
-                    },
-                    "coupons": {
-                        "description": "Discount coupon codes. At most one, and it must be valid for upgrades",
-                        "type": "array",
-                        "items": {
-                            "example": [
-                                "Coupon 3"
-                            ]
-                        }
-                    }
-                },
-                "type": "object"
-            },
-            "Billing.V1.Subscription.Upgrade.UpgradeRequest": {
-                "required": [
-                    "item_price_id"
-                ],
-                "properties": {
-                    "item_price_id": {
-                        "description": "Price item ID of the target plan, one of the subscription's `upgrade_prices`",
-                        "type": "string",
-                        "example": "hostingercom-vps-kvm4-usd-1m"
-                    },
-                    "quantity": {
-                        "description": "Quantity of the target plan. Defaults to 1; it cannot be lower than the current quantity",
-                        "type": "integer",
-                        "example": 1
-                    },
-                    "payment_method_id": {
-                        "description": "Payment method ID, default will be used if not provided",
-                        "type": "integer",
-                        "example": 1327362
                     },
                     "coupons": {
                         "description": "Discount coupon codes. At most one, and it must be valid for upgrades",
@@ -35866,76 +35770,15 @@
                 },
                 "type": "object"
             },
-            "Billing.V1.Order.OrderBillingAddressResource": {
+            "Billing.V1.Order.PaymentLinkOrderResource": {
                 "properties": {
-                    "first_name": {
-                        "type": "string",
-                        "example": "John"
-                    },
-                    "last_name": {
-                        "type": "string",
-                        "example": "Doe"
-                    },
-                    "company": {
-                        "type": "string",
-                        "example": null,
-                        "nullable": true
-                    },
-                    "address_1": {
-                        "type": "string",
-                        "example": null,
-                        "nullable": true
-                    },
-                    "address_2": {
-                        "type": "string",
-                        "example": null,
-                        "nullable": true
-                    },
-                    "city": {
-                        "type": "string",
-                        "example": null,
-                        "nullable": true
-                    },
-                    "state": {
-                        "type": "string",
-                        "example": null,
-                        "nullable": true
-                    },
-                    "zip": {
-                        "type": "string",
-                        "example": null,
-                        "nullable": true
-                    },
-                    "country": {
-                        "type": "string",
-                        "example": "NL",
-                        "nullable": true
-                    },
-                    "phone": {
-                        "type": "string",
-                        "example": null,
-                        "nullable": true
-                    },
-                    "email": {
-                        "type": "string",
-                        "example": "john@doe.tld"
-                    }
-                },
-                "type": "object"
-            },
-            "Billing.V1.Order.OrderResource": {
-                "properties": {
-                    "id": {
+                    "order_id": {
                         "description": "Order ID",
                         "type": "integer",
                         "example": 2957086
                     },
-                    "subscription_id": {
-                        "description": "Subscription ID",
-                        "type": "string",
-                        "example": "Azz353Uhl1xC54pR0"
-                    },
                     "status": {
+                        "description": "Order status, `awaiting_payment` until the user pays",
                         "type": "string",
                         "enum": [
                             "completed",
@@ -35948,7 +35791,7 @@
                             "payment_initiated",
                             "fraud_refund"
                         ],
-                        "example": "completed"
+                        "example": "awaiting_payment"
                     },
                     "currency": {
                         "description": "Currency code",
@@ -35961,50 +35804,19 @@
                         "example": 899
                     },
                     "total": {
-                        "description": "Total price (inc. VAT) in cents",
+                        "description": "Total price (inc. VAT) before credits, in cents",
                         "type": "integer",
                         "example": 1088
                     },
-                    "billing_address": {
-                        "$ref": "#/components/schemas/Billing.V1.Order.OrderBillingAddressResource"
-                    },
-                    "created_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2025-02-27T11:54:22Z"
-                    },
-                    "updated_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2025-03-27T11:54:22Z"
-                    }
-                },
-                "type": "object"
-            },
-            "Billing.V1.Order.PaymentProcessingResource": {
-                "properties": {
-                    "id": {
-                        "description": "Order ID",
+                    "amount_due": {
+                        "description": "`total` minus applied credits: the amount the user pays at `payment_url`, in cents",
                         "type": "integer",
-                        "example": 2957086
+                        "example": 1088
                     },
-                    "subscription_id": {
-                        "description": "Subscription ID, use it to find the product once the order completes",
+                    "payment_url": {
+                        "description": "Link where the user signs in to Hostinger and pays for the order",
                         "type": "string",
-                        "example": "Azz353Uhl1xC54pR0",
-                        "nullable": true
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "payment_initiated"
-                        ],
-                        "example": "payment_initiated"
-                    },
-                    "message": {
-                        "description": "Explanation of what happens next",
-                        "type": "string",
-                        "example": "Payment is being processed. The order will complete automatically once payment is confirmed."
+                        "example": "https://payments.hostinger.com/pay/9f8b6c1e-3a2d-4c5b-8e7f-1a2b3c4d5e6f"
                     }
                 },
                 "type": "object"
@@ -36343,7 +36155,7 @@
                         "example": 2868
                     },
                     "amount_due": {
-                        "description": "`total` minus `credits_applied`: the amount charged to the payment method when the upgrade is ordered, in cents",
+                        "description": "`total` minus `credits_applied`: the amount to pay for the upgrade, in cents",
                         "type": "integer",
                         "example": 5829
                     }
