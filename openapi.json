@@ -8,7 +8,7 @@
             "url": "https://developers.hostinger.com",
             "email": "devs@hostinger.com"
         },
-        "version": "11.0.1",
+        "version": "11.1.0",
         "x-scalar-sdk-installation": [
             {
                 "lang": "Shell",
@@ -20273,7 +20273,7 @@
                     "Reach: Contacts"
                 ],
                 "summary": "Update a contact",
-                "description": "Update a contact's attributes and custom field values.\n\nOnly the properties present in the request body are changed, so a partial body is enough\nto change a single attribute. Sending a property as `null` clears it.\n\nThe response carries the contact's core attributes. Read back its tags, custom field\nvalues, source and note with `GET /api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}`.",
+                "description": "Update a contact's attributes and custom field values.\n\nOnly the properties present in the request body are changed, so a partial body is enough\nto change a single attribute. Sending a property as `null` clears it, except `email`, which\ncannot be removed.\n\nThe response carries the contact's core attributes. Read back its tags, custom field\nvalues, source and note with `GET /api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}`.",
                 "operationId": "reach_updateAContactV1",
                 "parameters": [
                     {
@@ -20322,7 +20322,7 @@
                     "Reach: Contacts"
                 ],
                 "summary": "Create contacts in bulk",
-                "description": "Create many contacts in a profile in a single call.\n\nThe contacts are imported in the background, so a success response means the import was\naccepted rather than finished. Contacts whose email already exists in the profile keep\ntheir current values; only the ones that are still empty, custom fields included, are\nfilled in. If double opt-in is enabled, new contacts start off pending and are sent a\nconfirmation email.",
+                "description": "Create many contacts in a profile in a single call.\n\nThe contacts are imported in the background, so a success response means the import was\naccepted rather than finished. Each contact needs an email, a phone or both. Contacts whose\nemail already exists in the profile keep their current values; only the ones that are still\nempty, custom fields included, are filled in. A contact without an email is skipped when its\nphone already belongs to a contact. If double opt-in is enabled, new contacts with an email\nstart off pending and are sent a confirmation email.",
                 "operationId": "reach_createContactsInBulkV1",
                 "parameters": [
                     {
@@ -20422,7 +20422,7 @@
                     "Reach: Contacts"
                 ],
                 "summary": "Create new contacts",
-                "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled, the contact will be created with a pending status\nand a confirmation email will be sent.",
+                "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\nA contact needs an email, a phone or both.\n\nIf double opt-in is enabled, a contact with an email will be created with a pending status\nand a confirmation email will be sent.",
                 "operationId": "reach_createNewContactsV1",
                 "parameters": [
                     {
@@ -20900,7 +20900,7 @@
                     "Reach: Contacts"
                 ],
                 "summary": "Create a new contact",
-                "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled,\nthe contact will be created with a pending status and a confirmation email will be sent.",
+                "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\nA contact needs an email, a phone or both.\n\nIf double opt-in is enabled,\na contact with an email will be created with a pending status and a confirmation email will be sent.",
                 "operationId": "reach_createANewContactV1",
                 "requestBody": {
                     "required": true,
@@ -32992,13 +32992,12 @@
                     "contacts": {
                         "type": "array",
                         "items": {
-                            "required": [
-                                "email"
-                            ],
                             "properties": {
                                 "email": {
+                                    "description": "Required when phone is not set. A new contact with an email is subscribed to emails, or is\nsent a confirmation email when double opt-in is enabled.",
                                     "type": "string",
-                                    "example": "john.doe@example.com"
+                                    "example": "john.doe@example.com",
+                                    "nullable": true
                                 },
                                 "name": {
                                     "type": "string",
@@ -33011,7 +33010,7 @@
                                     "nullable": true
                                 },
                                 "phone": {
-                                    "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+                                    "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits). Required when email is not set.\nA new contact without an email is subscribed to WhatsApp, and is skipped when its phone\nalready belongs to a contact.",
                                     "type": "string",
                                     "maxLength": 20,
                                     "example": "+14155552671",
@@ -33418,13 +33417,12 @@
                 "type": "object"
             },
             "Reach.V1.Contacts.StoreRequest": {
-                "required": [
-                    "email"
-                ],
                 "properties": {
                     "email": {
+                        "description": "Required when phone is not set. A new contact with an email is subscribed to emails, or is\nsent a confirmation email when double opt-in is enabled.",
                         "type": "string",
-                        "example": "john.doe@example.com"
+                        "example": "john.doe@example.com",
+                        "nullable": true
                     },
                     "name": {
                         "type": "string",
@@ -33437,7 +33435,7 @@
                         "nullable": true
                     },
                     "phone": {
-                        "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+                        "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits). Required when email is not set.\nA new contact without an email is subscribed to WhatsApp, and is skipped when its phone\nalready belongs to a contact.",
                         "type": "string",
                         "maxLength": 20,
                         "example": "+14155552671",
@@ -33546,6 +33544,7 @@
                 "description": "Fields to change on a contact. Omitted properties are left untouched.",
                 "properties": {
                     "email": {
+                        "description": "An email cannot be removed: `null` keeps the current email.",
                         "type": "string",
                         "example": "john.doe@example.com",
                         "nullable": true
@@ -33561,7 +33560,7 @@
                         "nullable": true
                     },
                     "phone": {
-                        "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+                        "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits). Send `null` to remove it.\nA contact without an email must keep its phone.",
                         "type": "string",
                         "maxLength": 20,
                         "example": "+14155552671",
@@ -49222,6 +49221,7 @@
                         "example": "550e8400-e29b-41d4-a716-446655440000"
                     },
                     "email": {
+                        "description": "Empty string when the contact has no email",
                         "type": "string",
                         "example": "john.doe@example.com"
                     },
@@ -49447,6 +49447,7 @@
                         "nullable": true
                     },
                     "email": {
+                        "description": "Empty string when the contact has no email",
                         "type": "string",
                         "example": "john.doe@example.com"
                     },
@@ -49517,6 +49518,7 @@
                         "nullable": true
                     },
                     "email": {
+                        "description": "Empty string when the contact has no email",
                         "type": "string",
                         "example": "john.doe@example.com"
                     },
@@ -49787,6 +49789,7 @@
                         "nullable": true
                     },
                     "email": {
+                        "description": "Empty string when the contact has no email",
                         "type": "string",
                         "example": "john.doe@example.com"
                     },
